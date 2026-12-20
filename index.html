@@ -50,7 +50,7 @@ main{max-width:1060px;margin:0 auto;padding:22px 18px calc(60px + env(safe-area-
   <div class="logo"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" fill="#ffd23f" stroke="#000" stroke-width="1.3" stroke-linejoin="round"/></svg></div>
   <div class="ht"><h1 id="ttl">Checking Proformas</h1><small>PESCO · M&amp;T Peshawar</small></div>
   <div class="who">Hamid Ali</div>
-  <button id="cloud" type="button">Google Drive: not connected</button>
+  <button id="cloud" type="button">✕ Disconnected</button>
   <button class="btn" id="bHome" type="button">All proformas</button>
 </div>
 <main>
@@ -229,7 +229,7 @@ table.pf td.c{font-weight:700}
   <h2>Google Drive backup</h2>
   <div class="sec">
     <h4>Connected account</h4>
-    <div class="acct" id="setAcct">Not connected</div>
+    <div class="acct" id="setAcct">✕ Disconnected</div>
     <p class="hint" id="setInfo">Saved proformas are copied to Google Drive automatically whenever the iPad has internet and this app is open.</p>
     <div class="row"><button class="btn" id="bSync" type="button">☁&nbsp; Back up now</button></div>
   </div>
@@ -604,9 +604,9 @@ let syncing=false,syncT=null;
 function cloud(){
   const c=$("cloud"),n=Object.values(items).filter(r=>r.saved&&r.dirty).length;
   c.className="";
-  if(!cfg.url){c.textContent="Google Drive: not connected";return}
+  if(!cfg.url){c.textContent="✕ Disconnected";return}
   if(n){c.classList.add("wait");c.textContent=navigator.onLine?`☁ Backing up ${n}…`:`☁ ${n} waiting for internet`;return}
-  c.classList.add("ok");c.textContent="✓ Connected: "+(cfg.email||"Google Drive");
+  c.classList.add("ok");c.textContent="✓ Connected";
 }
 async function post(body){
   const res=await fetch(cfg.url,{method:"POST",body:JSON.stringify({key:cfg.key,...body})});
@@ -636,7 +636,7 @@ setInterval(()=>queueSync(0),60000);
 /* settings */
 $("cloud").onclick=()=>show("set");
 function drawSet(){
-  $("setAcct").textContent=cfg.url?"✓ "+(cfg.email||"Connected"):"Not connected";
+  $("setAcct").textContent=cfg.url?"✓ Connected":"✕ Disconnected";
   $("codeH").textContent=cfg.url?"Change Google account":"Connect Google account";
   $("bConnect").textContent=cfg.url?"Change account":"Connect";
   $("setMsg").textContent="";$("bkMsg").textContent="";
@@ -654,7 +654,7 @@ async function connectWith(text,m){
   const old=cfg;cfg={url:c.u,key:c.k};
   try{const j=await post({ping:1});cfg.email=j.email||"";saveCfg();
     Object.values(items).forEach(r=>{if(r.saved)r.dirty=true});saveAll();     // copy everything to the (new) account
-    $("code").value="";if(view==="set")drawSet();m.textContent="✓ Connected to "+(cfg.email||"Google Drive")+". Saved proformas are being copied now.";queueSync(500)}
+    $("code").value="";if(view==="set")drawSet();m.textContent="✓ Connected. Saved proformas are being copied now.";queueSync(500)}
   catch(e){cfg=old;m.textContent="✗ Could not connect. Check the code and the internet, then try again."}
   cloud();$("firstRun").hidden=!!cfg.url;
 }
