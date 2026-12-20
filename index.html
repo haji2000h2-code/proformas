@@ -687,7 +687,11 @@ $("rsf").onchange=async()=>{
 /* ============================ start ============================ */
 show("home");cloud();$("firstRun").hidden=!!cfg.url;queueSync(3000);
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{try{r.update()}catch(e){}}).catch(()=>{});
+  let reloaded=false;      // a new version was installed -> show it straight away
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!reloaded&&view==="home"){reloaded=true;location.reload()}});
+}
 }
 </script>
 </body>
