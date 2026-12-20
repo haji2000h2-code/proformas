@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16181c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Proformas">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Checking Proformas</title>
+<style>
+/* ====== base: white, black writing, big text (low eyesight) ====== */
+:root{--tc:#0a4a8c;--bg:#f3f4f6}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:#000;font:20px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.btn{border:0;background:#000;color:#fff;font-weight:700;font-size:20px;min-height:56px;padding:10px 20px;border-radius:14px}
+.btn.alt{background:#fff;color:#000;border:3px solid #000}
+.btn.red{background:#fff;color:#b00000;border:3px solid #b00000}
+.btn:disabled{opacity:.45}
+:focus-visible{outline:4px solid #f0b400;outline-offset:2px}
+input,textarea{font:inherit;font-size:22px;color:#000;background:#fbfbfc;border:2.5px solid #000;border-radius:14px;padding:12px 14px;min-height:58px;width:100%;-webkit-appearance:none;appearance:none}
+input[type=date]{min-height:58px;display:block}
+textarea{min-height:150px;resize:vertical;line-height:1.5}
+input:focus,textarea:focus{outline:4px solid color-mix(in srgb,var(--tc) 40%,#fff);border-color:var(--tc);background:#fff}
+input::placeholder,textarea::placeholder{color:#6b6b6b}
+.hint{color:#222;font-size:18px;margin:4px 0 0}
+main{max-width:1060px;margin:0 auto;padding:22px 18px calc(60px + env(safe-area-inset-bottom))}
+/* header */
+.top{position:sticky;top:0;z-index:6;background:linear-gradient(135deg,#0d0d0f,#2a2d33);color:#fff;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 18px 10px;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.logo{width:50px;height:50px;border-radius:14px;background:#fff;display:grid;place-items:center;flex:none}
+.ht{flex:1 1 180px}
+.ht h1{font-size:24px;line-height:1.1;margin:0}
+.ht small{display:block;color:#d9dce1;font-size:15px;font-weight:600}
+#cloud{border:2px solid #fff;border-radius:30px;padding:7px 14px;font-size:16px;font-weight:700;background:transparent;color:#fff;min-height:44px}
+#cloud.ok{background:#1f7a3e;border-color:#1f7a3e}
+#cloud.wait{background:#fff3c4;color:#000;border-color:#fff3c4}
+#bHome{background:#fff;color:#000;min-height:48px;padding:6px 16px;font-size:19px}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="logo"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" fill="#ffd23f" stroke="#000" stroke-width="1.3" stroke-linejoin="round"/></svg></div>
+  <div class="ht"><h1 id="ttl">Checking Proformas</h1><small>PESCO · M&amp;T Peshawar</small></div>
+  <button id="cloud" type="button">Google Drive: not connected</button>
+  <button class="btn" id="bHome" type="button">All proformas</button>
+</div>
+<main>
+
+<!-- ======================= HOME ======================= -->
+<style>
+#vHome h2{font-size:34px;line-height:1.1;margin:4px 0 6px;letter-spacing:-.3px}
+.types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0 28px}
+@media(max-width:560px){.types{grid-template-columns:1fr}}
+.type{position:relative;overflow:hidden;display:grid;grid-template-columns:60px minmax(0,1fr);column-gap:16px;align-content:start;text-align:left;color:#fff;border:0;border-radius:22px;padding:20px;min-height:170px;background:linear-gradient(140deg,var(--c),color-mix(in srgb,var(--c) 68%,#000));box-shadow:0 10px 24px color-mix(in srgb,var(--c) 35%,transparent),0 3px 0 color-mix(in srgb,var(--c) 55%,#000)}
+.type:active{transform:scale(.98)}
+.type i{grid-row:1/4;width:58px;height:58px;border-radius:50%;background:#fff;color:var(--c);font:800 32px/58px -apple-system,Arial;text-align:center;font-style:normal;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.type b{font-size:26px;line-height:1.15}
+.type span{font-size:17px;margin-top:4px}
+.type .go{justify-self:start;margin-top:12px;background:#fff;color:var(--c);font-weight:800;font-size:17px;padding:6px 14px;border-radius:30px}
+.type svg{position:absolute;right:-14px;bottom:-16px;width:130px;height:130px;color:#fff;opacity:.15;pointer-events:none}
+#vHome h3{font-size:26px;margin:0 0 12px}
+#q{margin-bottom:14px}
+.card{position:relative;overflow:hidden;background:#fff;border-radius:18px;box-shadow:0 2px 10px rgba(0,0,0,.08),inset 0 0 0 2px #000;padding:16px 16px 16px 28px;margin-bottom:14px}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:12px;background:var(--c)}
+.card .n{font-weight:800;font-size:22px;line-height:1.25}
+.card .m{font-size:18px;color:#222}
+.tags{margin:6px 0}
+.tag{display:inline-block;font-size:15px;font-weight:700;padding:3px 10px;border-radius:20px;border:2px solid #000;margin:0 6px 4px 0;background:#fff}
+.tag.t{background:var(--c);color:#fff;border-color:var(--c)}
+.tag.w{background:#fff3c4}
+.tag.d{background:#eee;border-style:dashed}
+.tag.ok{background:#dff3e5;border-color:#1f7a3e;color:#0f4d26}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.acts .btn{flex:1 1 120px;font-size:19px;white-space:nowrap}
+.empty{background:#fff;border:2.5px dashed #000;border-radius:18px;padding:26px;text-align:center;font-size:19px}
+</style>
+<section id="vHome"><div class="hL">
+  <div class="sec" id="firstRun" hidden style="border-left:12px solid #1f7a3e">
+    <h4>Connect Google Drive (one time)</h4>
+    <p class="hint">Copy the <b>connection code</b> you received on WhatsApp, then tap the green button.</p>
+    <div class="row"><button class="btn" id="bPasteHome" type="button" style="background:#1f7a3e">📋&nbsp; Paste code &amp; connect</button></div>
+    <p id="frMsg" style="font-weight:700"></p>
+  </div>
+  <h2>Which proforma do you want to fill?</h2>
+  <p class="hint">Tap the type of checking. Everything saves on this iPad – no internet needed.</p>
+  <div class="types" id="types"></div>
+</div><div class="hR">
+  <h3>Saved proformas</h3>
+  <input id="q" type="search" placeholder="Search name, account or meter no." aria-label="Search saved proformas" autocomplete="off">
+  <div id="list"></div>
+</div></section>
+
+<!-- ======================= FORM ======================= -->
+<style>
+#vForm{display:none}
+.banner{background:linear-gradient(135deg,var(--tc),color-mix(in srgb,var(--tc) 62%,#000));color:#fff;border-radius:20px;padding:16px 20px;margin-bottom:14px;box-shadow:0 8px 20px color-mix(in srgb,var(--tc) 30%,transparent);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.banner b{font-size:27px;flex:1 1 220px;line-height:1.15}
+.banner span{font-size:16px;opacity:.95}
+.steps{display:flex;background:#fff;border-radius:18px;padding:8px;box-shadow:0 2px 10px rgba(0,0,0,.08),inset 0 0 0 2px #000;margin-bottom:16px;overflow-x:auto}
+.steps button{flex:1 0 118px;border:0;background:transparent;color:#000;border-radius:12px;padding:8px 6px;font-size:17px;font-weight:700;min-height:60px}
+.steps button::before{content:attr(data-n);display:grid;place-items:center;width:40px;height:40px;margin:0 auto 4px;border-radius:50%;border:3px solid #000;font:800 19px/1 -apple-system,Arial;background:#fff}
+.steps button.on{background:color-mix(in srgb,var(--tc) 12%,#fff)}
+.steps button.on::before{background:var(--tc);border-color:var(--tc);color:#fff}
+.steps button.done::before{content:"✓";background:#000;color:#fff}
+.sec{background:#fff;border-radius:20px;box-shadow:0 2px 10px rgba(0,0,0,.08),inset 0 0 0 2px #000;padding:18px 20px 20px;margin:0 0 16px}
+.sec h4{display:flex;align-items:center;gap:12px;font-size:24px;margin:0 0 14px;line-height:1.2}
+.sec h4::before{content:"";width:12px;height:30px;border-radius:6px;background:var(--tc);flex:none}
+.sec .hint{margin:-6px 0 12px}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+@media(max-width:620px){.g{grid-template-columns:1fr}}
+.wide{grid-column:1/-1}
+.fl{display:flex;flex-direction:column;gap:6px}
+.fl>span{font-weight:800;font-size:20px;line-height:1.2}
+.fl>small{font-size:16px;color:#222;margin-top:-4px}
+.unit{position:relative}
+.unit input{padding-right:70px}
+.unit em{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-style:normal;font-weight:800;font-size:20px;color:#333;pointer-events:none}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:14px}
+table.in{border-collapse:collapse;width:100%;min-width:680px;table-layout:fixed}
+table.in th{background:color-mix(in srgb,var(--tc) 10%,#fff);border:2px solid #000;font-size:16px;padding:6px 3px;line-height:1.2}
+table.in th:first-child{width:150px}
+table.in td{border:2px solid #000;padding:3px}
+table.in td.l{font-weight:800;font-size:17px;padding:4px 8px;background:#fff;line-height:1.2}
+table.in input{text-align:center;font-size:19px;padding:8px 2px;min-height:52px;border-width:2px;border-radius:10px}
+table.in input::placeholder{font-size:14px;color:#888}
+table.in td.rs input{text-align:left;padding-left:10px;max-width:280px}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:6px}
+.nav .btn{min-width:140px}
+#fNext{background:var(--tc);box-shadow:0 3px 0 #000}
+#bSave{display:none;width:100%;margin-top:22px;min-height:90px;font-size:28px;letter-spacing:.5px;border-radius:22px;background:linear-gradient(135deg,var(--tc),color-mix(in srgb,var(--tc) 60%,#000));box-shadow:0 10px 24px color-mix(in srgb,var(--tc) 35%,transparent),0 4px 0 #000}
+#saveHint{display:none;text-align:center}
+</style>
+<section id="vForm"><aside class="fside">
+  <div class="banner"><b id="fType"></b><span id="fState"></span></div>
+  <div class="steps" id="steps">
+    <button type="button" data-s="0" data-n="1">Consumer</button>
+    <button type="button" data-s="1" data-n="2">Readings</button>
+    <button type="button" data-s="2" data-n="3">Removed meters</button>
+    <button type="button" data-s="3" data-n="4">Items 12–15</button>
+    <button type="button" data-s="4" data-n="5">Back page</button>
+  </div>
+</aside><div class="fmain">
+  <div id="formBody"></div>
+  <div class="nav">
+    <button class="btn alt" id="fPrev" type="button">← Back</button>
+    <button class="btn" id="fNext" type="button">Next →</button>
+  </div>
+  <button class="btn" id="bSave" type="button">💾&nbsp; SAVE PROFORMA</button>
+  <p class="hint" id="saveHint">Saved as a two-page A4 PDF named with the iPad’s date and time, e.g. “Bidirectional – 20-12-2026 14:35”.</p>
+</div></section>
+
+<!-- ======================= A4 VIEW ======================= -->
+<style>
+#vPrev{display:none}
+.pbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
+.pbar .btn{flex:1 1 180px}
+#bShare{background:var(--tc)}
+.pmsg{flex:1 1 100%;font-size:18px;font-weight:600;min-height:1.4em}
+.ptitle{font-size:24px;font-weight:800;margin:0 0 10px}
+#sheets{overflow:hidden}
+#pdfsrc{position:fixed;left:-3000px;top:0;width:210mm}
+#pdfsrc .page{box-shadow:none;margin:0}
+/* ---------- A4 proforma (identical to the final printed proformas) ---------- */
+.page{width:210mm;height:297mm;margin:0 auto 20px;background:#fff;padding:9mm 14mm 8mm;box-shadow:0 2px 14px rgba(0,0,0,.2);position:relative;font:10.5pt/1.3 Calibri,Carlito,"Segoe UI",Arial,sans-serif;color:#000;overflow:hidden}
+.ttl{text-align:center;font-weight:700;text-decoration:underline;font-size:12pt;line-height:1.45;margin:0 0 5mm}
+.ln{display:flex;align-items:flex-end;gap:2mm;margin:0 0 3.2mm;font-weight:700}
+.ln .f{flex:1;border-bottom:1px solid #000;min-height:5mm;padding:0 2mm;font-weight:400;white-space:nowrap;overflow:hidden}
+.ln .f.w{white-space:normal}
+.ln .nw{white-space:nowrap}
+table.pf{border-collapse:collapse;width:100%;font-size:9.5pt;margin:2mm 0 4mm}
+table.pf th,table.pf td{border:1px solid #000;text-align:center;padding:1mm .8mm;height:5.2mm;font-weight:400}
+table.pf th{font-weight:700}
+table.pf td.l{font-weight:700;text-align:left;padding-left:1.5mm;white-space:nowrap}
+table.pf td.c{font-weight:700}
+.sub{font-weight:700;margin:3mm 0 1mm}
+.mi{display:flex;gap:2mm;align-items:flex-end;font-weight:700;margin:0 0 2mm 14mm}
+.mi .f{border-bottom:1px solid #000;min-width:34mm;padding:0 2mm;font-weight:400;min-height:5mm;white-space:nowrap}
+.sm{font-size:9.5pt}
+.sm .ln{margin-bottom:2.3mm}.sm .ln .f{flex:0 0 70mm}
+.lst .ln{margin-left:8mm}.lst .ln .f{flex:0 0 75mm}
+.tight .ln{margin-bottom:2.9mm}.tight table.pf td,.tight table.pf th{height:5mm}.tight .sm .ln{margin-bottom:2.2mm}.tight .lst .ln{margin-bottom:2mm}
+.back{padding:12mm 16mm 10mm}
+.rl{position:relative;height:137.6mm;overflow:hidden}
+.rl i{display:block;height:8.6mm;border-bottom:1px solid #000}
+.rl div{position:absolute;inset:0 1mm;line-height:8.6mm;padding-top:.6mm;white-space:pre-wrap;font-size:10.5pt}
+.u{display:inline-block;border-bottom:1px solid #000;min-height:4.5mm;vertical-align:bottom;font-weight:400;padding:0 1.5mm;white-space:nowrap;overflow:hidden}
+.brow{display:flex;justify-content:space-between;align-items:flex-end;font-weight:700}
+.nd{display:grid;grid-template-columns:1fr 70mm;column-gap:8mm;font-weight:700;margin:5mm 0 0 6mm}
+.nd .l{display:flex;align-items:flex-end;gap:2mm;margin-bottom:2.6mm}
+.nd .l .u{flex:1}
+.office{text-align:center;font-weight:700;text-decoration:underline;margin:9mm 0}
+.end{display:flex;justify-content:space-between;font-weight:700}
+.cp{font-weight:700;margin-top:6mm}
+.cp ol{margin:3mm 0 0;padding-left:12mm;list-style:lower-alpha}
+.cp li{margin-bottom:2.2mm;padding-left:2mm}
+.cp li::marker{content:counter(list-item, lower-alpha) ")  "}
+.cp li .u{min-width:45mm;margin-left:1mm}
+</style>
+<section id="vPrev">
+  <p class="ptitle" id="pTitle"></p>
+  <div class="pbar">
+    <button class="btn" id="bShare" type="button">⤴&nbsp; Share / Print PDF</button>
+    <button class="btn alt" id="bDl" type="button">⬇&nbsp; Save PDF to iPad</button>
+    <button class="btn alt" id="bEdit" type="button">✎&nbsp; Edit (saves a new copy)</button>
+    <span class="pmsg" id="pmsg"></span>
+  </div>
+  <div id="sheets"></div>
+</section>
+
+<!-- ======================= SETTINGS ======================= -->
+<style>
+#vSet{display:none}
+#vSet h2{font-size:30px;margin:4px 0 14px}
+.acct{font-size:22px;font-weight:800;margin:6px 0 4px;word-break:break-all}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+.row .btn{flex:1 1 220px}
+#setMsg,#bkMsg{font-weight:700;margin-top:12px}
+</style>
+<section id="vSet">
+  <h2>Google Drive backup</h2>
+  <div class="sec">
+    <h4>Connected account</h4>
+    <div class="acct" id="setAcct">Not connected</div>
+    <p class="hint" id="setInfo">Saved proformas are copied to Google Drive automatically whenever the iPad has internet and this app is open.</p>
+    <div class="row"><button class="btn" id="bSync" type="button">☁&nbsp; Back up now</button></div>
+  </div>
+  <div class="sec">
+    <h4 id="codeH">Connect / change Google account</h4>
+    <p class="hint">Paste the <b>connection code</b> from the backup page of the Google account (see the setup guide), then tap Connect.</p>
+    <textarea id="code" placeholder="Paste the connection code here" autocomplete="off" autocapitalize="off" spellcheck="false" style="min-height:110px;font-size:18px"></textarea>
+    <div class="row"><button class="btn alt" id="bPaste" type="button">📋&nbsp; Paste code</button><button class="btn" id="bConnect" type="button">Connect</button></div>
+    <p id="setMsg"></p>
+  </div>
+  <div class="sec">
+    <h4>Extra safety: backup file</h4>
+    <p class="hint">Make one file with all saved proformas, or load one back (for example on a new iPad).</p>
+    <div class="row">
+      <button class="btn alt" id="bBk" type="button">Make backup file</button>
+      <button class="btn alt" id="bRs" type="button">Load backup file</button>
+      <input id="rsf" type="file" accept=".json,application/json" hidden>
+    </div>
+    <p id="bkMsg"></p>
+  </div>
+</section>
+
+<!-- dialogs -->
+<style>
+#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;align-items:center;justify-content:center;padding:20px}
+#modal .box{background:#fff;border:3px solid #000;border-radius:22px;padding:24px;max-width:520px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+#modal h3{margin:0 0 10px;font-size:26px;color:#b00000}
+#mTxt{font-weight:800;font-size:21px}
+#mWarn{font-size:19px}
+#modal .row .btn{flex:1 1 150px}
+#mYes{background:#b00000}
+#toast{display:none;position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#000;color:#fff;padding:16px 24px;border-radius:30px;font-weight:800;font-size:20px;z-index:21;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:92vw;text-align:center}
+</style>
+<div id="modal" role="dialog" aria-modal="true"><div class="box">
+  <h3>Delete this proforma?</h3>
+  <p id="mTxt"></p><p id="mWarn"></p>
+  <div class="row"><button class="btn alt" id="mNo" type="button">Cancel</button><button class="btn" id="mYes" type="button">🗑&nbsp; Delete</button></div>
+</div></div>
+<div id="toast" role="status"></div>
+<div id="pdfsrc" aria-hidden="true"></div>
+
+<!-- landscape: iPad turned sideways (switches automatically) -->
+<style>
+@media (orientation:landscape) and (min-width:960px){
+  main{max-width:none;padding:20px 24px 30px}
+  #vHome:not([style*="none"]){display:grid!important;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+  .hR{position:sticky;top:96px;max-height:calc(100vh - 116px);overflow:auto;padding:0 4px 10px}
+  #vHome h2{font-size:32px}
+  .type{min-height:190px}.type b{font-size:24px}.type span{font-size:16px}
+  #vForm:not([style*="none"]){display:grid!important;grid-template-columns:250px minmax(0,1fr);gap:20px;align-items:start}
+  .fside{position:sticky;top:96px}
+  .banner b{font-size:23px}
+  .steps{flex-direction:column;overflow:visible;padding:8px}
+  .steps button{flex:none;display:flex;align-items:center;gap:14px;text-align:left;font-size:18px;min-height:64px;padding:8px 12px}
+  .steps button::before{margin:0;flex:none}
+  table.in{min-width:0}
+  table.in th{font-size:15px;padding:6px 2px}
+  table.in th:first-child{width:118px}
+  table.in td.l{font-size:16px;padding:4px 6px}
+  table.in input{font-size:18px}
+  table.in input::placeholder{font-size:13px}
+  #vSet{max-width:860px;margin:0 auto}
+}
+</style>
+</main>
+
+<datalist id="dl_tariff"></datalist><datalist id="dl_tf"></datalist><datalist id="dl_make"></datalist><datalist id="dl_amps"></datalist><datalist id="dl_ct"></datalist>
+
+<script src="html2canvas.min.js"></script>
+<script src="jspdf.umd.min.js"></script>
+<script>
+{
+/* ============================ proforma types ============================ */
+const T20="CHECKING OF CONNECTIONS HAVING LAOD ABOVE 20 KWS IN PESHAWAR CIRCLE (M&amp;T)<br>PESHAWAR";
+const TYPES={
+  bidir:{n:"Bidirectional",d:"Import & Export LT TOU meter",c:"#0a4a8c",title:T20,f3:"Tariff Applicable",f6x:true,f7:"Import & Export LT TOU Meter No.",main:"ie",r10:"Removed AMR Meter",t10:"s",f13:"TOU Meter Seals",f15b:"Security Removed."},
+  repl:{n:"Bidirectional Replacement",d:"Removed AMR / Non AMR meter with import/export readings",c:"#0b6b3a",title:T20,f3:"Tariff Applicable",f6x:true,f7:"Import & Export LT TOU Meter No.",main:"ie",r10:"Removed AMR / Non AMR Meter",t10:"ie",f13:"TOU Meter Seals",f15b:"Security Removed.",tight:true},
+  simple:{n:"Simple Proforma",d:"Installed / existing meter",c:"#9a3d00",title:T20,f3:"Tariff Applicable",f6x:false,f7:"Installed/Exist Meter no.",main:"s",r10:"Removed AMR Meter",t10:"s",f13:"TOU Meter Seals",f15b:"Security Removed."},
+  apms:{n:"APMS Proforma",d:"New bi-directional APMS AMR meter",c:"#5a2a8a",title:"CHECKING /TESTING OF APMS HAVING LAOD ABOVE 20KW LOAD BY (M&amp;T) PESHAWAR",f3:"T/F Location ID",f6x:false,f7:"New Bi- Directional APMS AMR Meter No.",main:"ie",r10:"Removed Scanning AMR Meter",t10:"s",f13:"AMR CTO Meter Seals",f15b:"Removed Security Slip."}
+};
+const ORDER=["bidir","repl","simple","apms"];
+const IE_R=["KWH","KVARH","MDI","Sum"],IE_C=["Import Total","Export Total","Import T1","Export T1","Import T2","Export T2"];
+const S_R=["KWH Reading","KVARH","MDI","Sum/Accumulation","Reset NO."],S_C=["Code","Total","Code","Peak","Code","O/Peak"];
+const CARRY=["k_a","k_b","k_c","div","mtp","sdiv","cc_c","cc_d"];               // copied into each new proforma
+const LISTS={tariff:["A-1","A-2","A-3","B-1","B-2","B-3","B-4","C-1","C-2","C-3","D-1","D-2","E-1","E-2"],
+  tf:["25 kVA","50 kVA","100 kVA","200 kVA","400 kVA","630 kVA","1000 kVA"],make:[],amps:["10-40","10-60","10-100","5 A (CT)"],
+  ct:["50/5","100/5","150/5","200/5","300/5","400/5","500/5","600/5","800/5","1000/5"]};
+const LIST_OF={f3:"tariff",tfcap:"tf",mmk:"make",r_mk:"make",b_mk:"make",mam:"amps",r_am:"amps",b_am:"amps",ctr:"ct"};
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const p2=n=>String(n).padStart(2,"0");
+const today=()=>{const d=new Date();return`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`};
+const dmy=x=>{if(!x)return"";const[y,m,d]=x.split("-");return`${d}-${m}-${y}`};
+const stamp=()=>{const d=new Date();return{show:`${p2(d.getDate())}-${p2(d.getMonth()+1)}-${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}`,file:`${p2(d.getDate())}-${p2(d.getMonth()+1)}-${d.getFullYear()} ${p2(d.getHours())}-${p2(d.getMinutes())}`}};
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function toast(t,ms=3500){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",ms)}
+
+/* ============================ storage (on the iPad) ============================ */
+const LK="proformas-final-v1",CK="proformas-final-cfg";
+let items={},cfg={},cur=null,view="home",step=0,timer=null;
+try{items=JSON.parse(localStorage.getItem(LK)||"{}")}catch(e){items={}}
+try{cfg=JSON.parse(localStorage.getItem(CK)||"{}")}catch(e){cfg={}}
+const saveAll=()=>{try{localStorage.setItem(LK,JSON.stringify(items));return true}catch(e){toast("⚠ iPad storage is full – could not save");return false}};
+const saveCfg=()=>{try{localStorage.setItem(CK,JSON.stringify(cfg))}catch(e){}};
+
+/* remembered entries become suggestions (e.g. meter makes) */
+function fillLists(){
+  const seen={};Object.keys(LISTS).forEach(k=>seen[k]=new Set(LISTS[k]));
+  Object.values(items).forEach(r=>Object.entries(LIST_OF).forEach(([f,l])=>{const v=(r.v[f]||"").trim();if(v)seen[l].add(v)}));
+  Object.keys(LISTS).forEach(k=>{$("dl_"+k).innerHTML=[...seen[k]].map(v=>`<option value="${esc(v)}">`).join("")});
+}
+
+/* ============================ form builder ============================ */
+const fld=(id,label,o={})=>{
+  const list=LIST_OF[id]?`list="dl_${LIST_OF[id]}"`:"";
+  const inp=o.area?`<textarea id="${id}" placeholder="${o.ph||""}"></textarea>`
+    :`<input id="${id}" type="${o.type||"text"}" ${o.num?'inputmode="decimal"':""} ${list} placeholder="${o.ph||""}" autocomplete="off" autocorrect="off" enterkeyhint="next">`;
+  return `<label class="fl ${o.wide?"wide":""}"><span>${label}</span>${o.hint?`<small>${o.hint}</small>`:""}${o.unit?`<div class="unit">${inp}<em>${o.unit}</em></div>`:inp}</label>`;
+};
+const ieGrid=p=>`<div class="tw"><table class="in"><tr><th>Particulars</th>${IE_C.map(c=>`<th>${c}</th>`).join("")}</tr>${IE_R.map((r,i)=>`<tr><td class="l">${r}</td>${IE_C.map((c,j)=>`<td><input id="${p}_${i}_${j}" inputmode="decimal" enterkeyhint="next" placeholder="code ${4+i*6+j}" aria-label="${r} ${c}" autocomplete="off"></td>`).join("")}</tr>`).join("")}<tr><td class="l">Reset</td><td colspan="6" class="rs"><input id="${p}_rs" inputmode="decimal" enterkeyhint="next" placeholder="code 28" aria-label="Reset" autocomplete="off"></td></tr></table></div>`;
+const sGrid=p=>`<div class="tw"><table class="in"><tr><th>Particulars</th>${S_C.map(c=>`<th>${c}</th>`).join("")}</tr>${S_R.map((r,i)=>`<tr><td class="l">${r}</td>${S_C.map((c,j)=>`<td><input id="${p}_${i}_${j}" ${c==="Code"?"":'inputmode="decimal"'} enterkeyhint="next" aria-label="${r} ${c}" autocomplete="off"></td>`).join("")}</tr>`).join("")}</table></div>`;
+const meter=p=>`<div class="g" style="margin-bottom:14px">${fld(p+"_no","(i) Meter No.")}${fld(p+"_mk","(ii) Make")}${fld(p+"_am","(iii) Amps")}</div>`;
+function buildForm(t){
+  const T=TYPES[t],s=[];
+  s[0]=`<div class="sec"><h4>Consumer</h4><div class="g">
+    ${fld("name","1. Name & Address of the consumer",{wide:1})}
+    ${fld("acct","2. Account No.",{num:1})}${fld("f3","3. "+T.f3)}
+    ${fld("sload","4. Sanction Load",{num:1,unit:"kW"})}${fld("cdate","5. Checking Date",{type:"date"})}
+    ${fld("tfcap","6. Transformer Capacity",{ph:"e.g. 200 kVA"})}
+    ${T.f6x?fld("inv","Inverter",{num:1,unit:"kW"})+fld("dg","DG Facility",{ph:"e.g. Yes / No"})+fld("panel","Panel No’s"):""}
+  </div></div>
+  <div class="sec"><h4>Installed meter</h4><div class="g">
+    ${fld("mno","7. "+T.f7,{wide:1})}${fld("mmk","8. Make")}${fld("mam","9. Amps")}
+    ${fld("simno","SIM No.",{num:1})}${fld("simid","SIM ID.")}
+  </div></div>`;
+  s[1]=`<div class="sec"><h4>Readings of the installed meter (item 7)</h4><p class="hint">${T.main==="ie"?"Grey text in each box shows the meter display code.":"Type the code and the reading as shown on the meter."}</p>${T.main==="ie"?ieGrid("m"):sGrid("m")}</div>`;
+  s[2]=`<div class="sec"><h4>10. ${esc(T.r10)}</h4>${meter("r")}${T.t10==="ie"?ieGrid("t10"):sGrid("t10")}</div>
+  <div class="sec"><h4>11. Removed Backup Meter</h4>${meter("b")}${sGrid("t11")}</div>`;
+  s[3]=`<div class="sec"><h4>Items 12 – 15</h4><div class="g">
+    ${fld("ctr","14. Installed CT Ratio",{ph:"e.g. 200/5"})}${fld("mf","12. Multiplying Factor",{num:1,hint:"Fills in from the CT ratio – you can change it."})}
+    ${fld("seals","13. "+T.f13,{wide:1})}
+  </div><h4 style="margin-top:18px">15.</h4><div class="g">
+    ${fld("s15a","a. Meter Security Slip Pasted.")}${fld("s15b","b. "+T.f15b)}${fld("s15c","c. MSB (Glass).")}${fld("s15d","d. MSB (Body).")}
+  </div></div>`;
+  s[4]=`<div class="sec"><h4>16. Observation &amp; Recommendation / Remarks</h4>
+    ${fld("rmk","Remarks",{area:1,wide:1,hint:"Optional. Always fills the top half of the back page – empty lines stay free for writing by hand."})}</div>
+  <div class="sec"><h4>17. Name &amp; Designation</h4><p class="hint">Signatures stay blank for signing on paper. These names are copied into the next new proforma.</p><div class="g">
+    ${fld("k_name","Name")}
+    ${fld("k_a","a. X.E.N (O) PESCO (Convener)")}${fld("k_b","b. Dy. Manager (Member)")}${fld("k_c","c. S.D.O (O) PESCO (Member)")}${fld("k_d","d. Consumer / Authorized Representative")}
+    ${fld("div","Division")}${fld("mtp","M&T Peshawar")}${fld("sdiv","S/Div.")}
+  </div></div>
+  <div class="sec"><h4>18. Date &amp; endorsement</h4><div class="g">
+    ${fld("dated","18. Dated",{type:"date"})}${fld("endst","Endst No. (… / M&T)")}${fld("edate","Endst Dated",{type:"date"})}
+    ${fld("cc_c","Copy c) X.E.N (Operation) PESCO …",{ph:"e.g. Cantt Division"})}${fld("cc_d","Copy d) S.D.O (Operation) PESCO …",{ph:"e.g. Kohat Road Sub-Division"})}
+  </div></div>`;
+  return s.map((h,i)=>`<div data-step="${i}" hidden>${h}</div>`).join("");
+}
+function showStep(n){
+  step=Math.max(0,Math.min(4,n));
+  document.querySelectorAll("#formBody [data-step]").forEach(d=>d.hidden=+d.dataset.step!==step);
+  document.querySelectorAll("#steps button").forEach(b=>{b.classList.toggle("on",+b.dataset.s===step);b.classList.toggle("done",+b.dataset.s<step)});
+  $("fPrev").style.visibility=step?"visible":"hidden";
+  $("fNext").style.display=step<4?"":"none";
+  $("bSave").style.display=step<4?"none":"block";$("saveHint").style.display=step<4?"none":"block";
+  scrollTo(0,0);
+}
+$("steps").onclick=e=>{const b=e.target.closest("button");if(b)showStep(+b.dataset.s)};
+$("fPrev").onclick=()=>showStep(step-1);
+$("fNext").onclick=()=>showStep(step+1);
+/* keypad "next" moves to the next box (across each row of a table) */
+$("formBody").addEventListener("keydown",e=>{
+  if(e.key!=="Enter"||e.target.tagName!=="INPUT")return;
+  e.preventDefault();
+  const all=[...document.querySelectorAll(`#formBody [data-step="${step}"] input`)],i=all.indexOf(e.target);
+  if(all[i+1])all[i+1].focus();else e.target.blur();
+});
+/* typing: a saved proforma is never changed – the first edit makes a working copy */
+$("formBody").addEventListener("input",e=>{
+  const id=e.target.id;if(!cur||!id)return;
+  if(cur.saved){const c=JSON.parse(JSON.stringify(cur));c.id=newId();c.saved=false;c.title="";c.synced=0;c.dirty=false;c.from=cur.title;cur=items[c.id]=c;}
+  cur.v[id]=e.target.value;
+  if(id==="ctr"){const m=e.target.value.match(/^\s*(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)\s*$/);
+    if(m&&(!cur.v.mf||cur.mfAuto)){const v=String(+(m[1]/m[2]).toFixed(3));cur.v.mf=v;cur.mfAuto=true;const mf=$("mf");if(mf)mf.value=v}}
+  if(id==="mf")cur.mfAuto=false;
+  cur.updated=Date.now();
+  $("fState").textContent="Draft – not saved yet";
+  clearTimeout(timer);timer=setTimeout(saveAll,400);
+});
+function openForm(r,n){
+  cur=r;
+  document.body.style.setProperty("--tc",TYPES[r.type].c);
+  fillLists();
+  $("formBody").innerHTML=buildForm(r.type);
+  document.querySelectorAll("#formBody input,#formBody textarea").forEach(e=>{e.value=r.v[e.id]??""});
+  $("fType").textContent=(ORDER.indexOf(r.type)+1)+". "+TYPES[r.type].n;
+  $("fState").textContent=r.saved?"Saved: "+r.title+" – changes will be saved as a new copy":(r.from?"Draft copy of "+r.from:"Draft – not saved yet");
+  show("form");showStep(n||0);
+}
+$("bSave").onclick=()=>{
+  clearTimeout(timer);
+  if(cur.saved){toast("Nothing changed – this proforma is already saved");show("home");return}
+  const st=stamp();
+  let title=TYPES[cur.type].n+" – "+st.show,file=TYPES[cur.type].n+" - "+st.file,k=1;
+  const used=new Set(Object.values(items).filter(r=>r.saved).map(r=>r.file));
+  while(used.has(file+(k>1?` (${k})`:"")+".pdf"))k++;
+  if(k>1){title+=` (${k})`;file+=` (${k})`}
+  cur.saved=true;cur.title=title;cur.file=file+".pdf";
+  cur.savedAt=Date.now();cur.dirty=true;
+  if(saveAll()){toast("✓ Saved: "+cur.title);fillLists();show("home");queueSync(1500)}
+};
+
+/* ============================ A4 render (from a record) ============================ */
+function render(r){
+  const T=TYPES[r.type],V=k=>esc((r.v[k]||"").trim());
+  const withUnit=(k,u)=>{const x=(r.v[k]||"").trim();return esc(x&&/^[\d.,\s]+$/.test(x)?x+" "+u:x)};
+  const f=(html,c="",st="")=>`<span class="f ${c}" style="${st}">${html}</span>`;
+  const ln=x=>`<div class="ln">${x}</div>`,L=t=>`<span class="nw">${t}</span>`;
+  const ie=p=>`<table class="pf"><tr><th>Particulars</th>${IE_C.map(c=>`<th>Code</th><th>${c.replace(" ","<br>")}</th>`).join("")}</tr>`+
+    IE_R.map((rw,i)=>`<tr><td class="c">${rw}</td>${IE_C.map((c,j)=>`<td class="c">${4+i*6+j}</td><td>${V(`${p}_${i}_${j}`)}</td>`).join("")}</tr>`).join("")+
+    `<tr><td class="c">Reset</td><td class="c">28</td><td colspan="11" style="text-align:left;padding-left:2mm">${V(p+"_rs")}</td></tr></table>`;
+  const st=p=>`<table class="pf"><colgroup><col style="width:24%"><col span="6" style="width:12.66%"></colgroup><tr><th style="text-align:left;padding-left:1.5mm">Particulars</th>${S_C.map(c=>`<th>${c}</th>`).join("")}</tr>`+
+    S_R.map((rw,i)=>`<tr><td class="l">${rw}</td>${S_C.map((c,j)=>`<td>${V(`${p}_${i}_${j}`)}</td>`).join("")}</tr>`).join("")+`</table>`;
+  const mi=p=>`<div class="mi">(i). Meter No.<span class="f">${V(p+"_no")}</span>(ii). Make<span class="f">${V(p+"_mk")}</span>(iii). Amps<span class="f">${V(p+"_am")}</span></div>`;
+  const tbl=(k,p)=>k==="ie"?ie(p):st(p);
+  const row7=r.type==="simple"
+    ?L("7. "+T.f7)+f(V("mno"))+`<span class="nw" style="margin-left:6mm">8. Make</span>`+f(V("mmk"),"","flex:0 0 46mm")+L("9. Amps")+f(V("mam"),"","flex:0 0 28mm")
+    :L("7. "+T.f7)+f(V("mno"))+L("8. Make")+f(V("mmk"),"","flex:0 0 28mm")+L("9. Amps")+f(V("mam"),"","flex:0 0 28mm");
+  const front=`<div class="page ${T.tight?"tight":""}">
+  <div class="ttl">${T.title}</div>
+  ${ln(L("1. Name &amp; Address of the consumer")+f(V("name"),"w"))}
+  ${ln(L("2. Account No.")+f(V("acct"))+L("3. "+T.f3)+f(V("f3"),"","flex:0 0 45mm"))}
+  ${ln(L("4. Sanction Load")+f(withUnit("sload","kW"))+L("5. Checking Date")+f(esc(dmy(r.v.cdate))))}
+  ${T.f6x?ln(L("6. Transformer Capacity")+f(V("tfcap"))+L("Inverter")+f(withUnit("inv","kW"))+L("DG Facility")+f(V("dg"))+L("Panel No&#8217;s")+f(V("panel")))
+         :ln(L("6. Transformer Capacity")+f(V("tfcap"))+`<span style="flex:0 0 60mm"></span>`)}
+  ${ln(row7)}
+  ${ln(`<span class="nw" style="margin-left:4mm">SIM No.</span>`+f(V("simno"))+`<span class="nw" style="margin-left:6mm">SIM ID.</span>`+f(V("simid")))}
+  ${tbl(T.main,"m")}
+  <div class="sub">10.&nbsp; ${esc(T.r10)}</div>${mi("r")}${tbl(T.t10,"t10")}
+  <div class="sub">11.&nbsp; Removed Backup Meter</div>${mi("b")}${st("t11")}
+  <div class="sm">
+    ${ln(L("12. Multiplying Factor:")+f(V("mf")))}
+    ${ln(L("13. "+T.f13)+f(V("seals")))}
+    ${ln(L("14. Installed CT Ratio.")+f(V("ctr")))}
+    <div class="ln">15.</div><div class="lst">
+    ${ln(L("a.&nbsp;&nbsp; Meter Security Slip Pasted.")+f(V("s15a")))}
+    ${ln(L("b.&nbsp;&nbsp; "+T.f15b)+f(V("s15b")))}
+    ${ln(L("c.&nbsp;&nbsp; MSB (Glass).")+f(V("s15c")))}
+    ${ln(L("d.&nbsp;&nbsp; MSB (Body).")+f(V("s15d")))}
+    </div></div></div>`;
+  const u=(html,w)=>`<span class="u" style="${w?"width:"+w:""}">${html}</span>`;
+  const back=`<div class="page back">
+  <div class="sub" style="margin:0 0 1mm">16. Observation &amp; Recommendation / Remarks.</div>
+  <div class="rl">${"<i></i>".repeat(16)}<div>${V("rmk")}</div></div>
+  <div class="sub" style="margin-top:8mm">17. Name &amp; Designation</div>
+  <div class="brow" style="margin-top:4mm"><span>Name: ${u(V("k_name"),"90mm")}</span><span>Signature: ${u("","42mm")}</span></div>
+  <div class="nd"><div>
+    <div class="l">a.&nbsp; X.E.N (O) PESCO (Convener).${u(V("k_a"))}</div>
+    <div class="l">b.&nbsp; Dy. Manager (Member).${u(V("k_b"))}</div>
+    <div class="l">c.&nbsp; (S.D.O (O) PESCO (Member).${u(V("k_c"))}</div>
+    <div class="l">d.&nbsp; Consumer / Authorized Representative${u(V("k_d"))}</div>
+  </div><div>
+    <div class="l">Division${u(V("div"))}</div><div class="l">M&amp;T Peshawar${u(V("mtp"))}</div><div class="l">S/Div.${u(V("sdiv"))}</div>
+  </div></div>
+  <div style="font-weight:700;margin-top:7mm">18. Dated ${u(esc(dmy(r.v.dated)),"45mm")}</div>
+  <div class="office">Official of the Dy. Manager (M&amp;T) Peshawar</div>
+  <div class="end"><span>Endst No. ${u(V("endst"),"50mm")} / M&amp;T</span><span>Dated ${u(esc(dmy(r.v.edate)),"45mm")}</span></div>
+  <div class="cp">Copy of the checking proforma is sent here with to<ol>
+    <li>Regional Manager M&amp;T PESCO Peshawar.</li><li>S.E (Operation) PESCO Peshawar Circle Peshawar.</li>
+    <li>X.E.N (Operation) PESCO ${u(V("cc_c"))}</li><li>S.D.O (Operation) PESCO ${u(V("cc_d"))}</li></ol></div>
+  </div>`;
+  return front+back;
+}
+let pdfBusy=Promise.resolve();
+function makePdf(r){                       // one A4 PDF at a time
+  const job=pdfBusy.then(async()=>{
+    if(!window.html2canvas||!window.jspdf)throw new Error("PDF tools missing");
+    const box=$("pdfsrc");box.innerHTML=render(r);
+    try{
+      const pdf=new jspdf.jsPDF({unit:"mm",format:"a4",compress:true});
+      const pages=[...box.querySelectorAll(".page")];
+      for(let i=0;i<pages.length;i++){
+        const c=await html2canvas(pages[i],{scale:2.5,backgroundColor:"#fff",windowWidth:900,logging:false});
+        if(i)pdf.addPage();
+        pdf.addImage(c.toDataURL("image/jpeg",.92),"JPEG",0,0,210,297);
+      }
+      pdf.setProperties({title:r.title||"Proforma"});
+      return pdf.output("blob");
+    }finally{box.innerHTML=""}
+  });
+  pdfBusy=job.catch(()=>{});return job;
+}
+
+/* ============================ home ============================ */
+const ART='<svg viewBox="0 0 120 120" aria-hidden="true"><rect x="18" y="10" width="84" height="100" rx="14" fill="none" stroke="currentColor" stroke-width="6"/><rect x="32" y="26" width="56" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="5"/><path d="M40 39h8M54 39h8M68 39h8" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="80" r="15" fill="none" stroke="currentColor" stroke-width="5"/><path d="M60 80l9-8" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>';
+$("types").innerHTML=ORDER.map((k,i)=>{const T=TYPES[k];return `<button class="type" type="button" data-t="${k}" style="--c:${T.c}"><i>${i+1}</i><b>${T.n}</b><span>${T.d}</span><span class="go">Tap to start →</span>${ART}</button>`}).join("");
+$("types").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;
+  const t=b.dataset.t,last=Object.values(items).filter(r=>r.saved).sort((a,b)=>b.savedAt-a.savedAt)[0];
+  const v={cdate:today(),dated:today()};if(last)CARRY.forEach(k=>{if(last.v[k])v[k]=last.v[k]});
+  const r={id:newId(),type:t,v,created:Date.now(),updated:Date.now(),saved:false};
+  items[r.id]=r;saveAll();openForm(r,0);
+};
+function drawList(){
+  const q=$("q").value.trim().toLowerCase();
+  // empty drafts that were never typed in are cleaned away
+  Object.values(items).forEach(r=>{if(!r.saved&&r.created===r.updated&&r!==cur)delete items[r.id]});
+  const arr=Object.values(items).sort((a,b)=>(b.savedAt||b.updated)-(a.savedAt||a.updated))
+    .filter(r=>!q||[r.title,r.v.name,r.v.acct,r.v.mno,TYPES[r.type].n].join(" ").toLowerCase().includes(q));
+  $("list").innerHTML=arr.length?arr.map(r=>{
+    const st=!r.saved?`<span class="tag d">Draft – not saved</span>`:r.dirty?`<span class="tag w">Waiting to back up</span>`:`<span class="tag ok">In Google Drive ✓</span>`;
+    return `<div class="card" style="--c:${TYPES[r.type].c}">
+      <div class="n">📄 ${esc(r.saved?r.title:TYPES[r.type].n+" (draft)")}</div>
+      <div class="m">${esc(r.v.name||"–")}</div>
+      <div class="tags"><span class="tag t">${esc(TYPES[r.type].n)}</span>${st}</div>
+      <div class="m">Acc ${esc(r.v.acct||"–")} · Meter ${esc(r.v.mno||"–")}</div>
+      <div class="acts">${r.saved?`<button class="btn" data-p="${esc(r.id)}" type="button">📄 Open PDF</button>`:`<button class="btn" data-o="${esc(r.id)}" type="button">✎ Continue</button>`}
+      <button class="btn red" data-x="${esc(r.id)}" type="button">🗑 Delete</button></div></div>`}).join("")
+    :`<div class="empty">${q?"No proforma matches that search.":"No saved proformas yet.<br>Tap one of the four types to start."}</div>`;
+}
+$("list").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.o)openForm(items[d.o],0);if(d.p){cur=items[d.p];show("prev")}if(d.x)askDel(d.x)};
+$("q").oninput=drawList;
+
+/* ============================ delete (iPad only) ============================ */
+let delId=null;
+function askDel(id){const r=items[id];delId=id;
+  $("mTxt").textContent=r.saved?r.title:TYPES[r.type].n+" (draft, not saved)";
+  $("mWarn").textContent=!r.saved?"This draft was never saved.":r.dirty?"⚠ This one is NOT in Google Drive yet. If you delete it now it is gone for good.":"It stays in Google Drive as a backup. This only removes it from the iPad.";
+  $("modal").style.display="flex"}
+$("mNo").onclick=()=>$("modal").style.display="none";
+$("mYes").onclick=()=>{delete items[delId];saveAll();$("modal").style.display="none";if(cur&&cur.id===delId)cur=null;toast("Deleted from the iPad");drawList()};
+
+/* ============================ A4 view: share / save / edit ============================ */
+function fit(){const w=$("sheets").clientWidth,z=Math.min(1,w/794);document.querySelectorAll("#sheets .page").forEach(p=>p.style.zoom=z)}
+addEventListener("resize",()=>view==="prev"&&fit());
+const fileOf=r=>r.file||((TYPES[r.type].n+" - draft.pdf"));
+function saveFile(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},8000)}
+$("bShare").onclick=async()=>{
+  const m=$("pmsg");$("bShare").disabled=true;m.textContent="Making the A4 PDF…";
+  try{const blob=await makePdf(cur),file=new File([blob],fileOf(cur),{type:"application/pdf"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:cur.title});m.textContent="Done."}
+    else{saveFile(blob,fileOf(cur));m.textContent="Sharing is not available here – the PDF was saved instead."}}
+  catch(e){m.textContent=e&&e.name==="AbortError"?"":"Could not make the PDF. Please try again."}
+  $("bShare").disabled=false;
+};
+$("bDl").onclick=async()=>{
+  const m=$("pmsg");$("bDl").disabled=true;m.textContent="Making the A4 PDF…";
+  try{saveFile(await makePdf(cur),fileOf(cur));m.textContent="PDF ready: "+fileOf(cur)+" (in Files › Downloads)"}
+  catch(e){m.textContent="Could not make the PDF. Please try again."}
+  $("bDl").disabled=false;
+};
+$("bEdit").onclick=()=>openForm(cur,0);
+
+/* ============================ views ============================ */
+function show(to){
+  if((to==="form"||to==="prev")&&!cur)to="home";
+  if(view==="form"&&to!=="form"){clearTimeout(timer);saveAll()}
+  view=to;
+  ["vHome","vForm","vPrev","vSet"].forEach(v=>$(v).style.display="none");
+  $({home:"vHome",form:"vForm",prev:"vPrev",set:"vSet"}[to]).style.display="block";
+  $("bHome").style.display=to==="home"?"none":"";
+  $("ttl").textContent=to==="home"?"Checking Proformas":to==="set"?"Google Drive backup":TYPES[cur.type].n;
+  if(to==="home"){cur=null;drawList()}
+  if(to==="prev"){document.body.style.setProperty("--tc",TYPES[cur.type].c);$("pTitle").textContent=cur.title||"Draft";$("sheets").innerHTML=render(cur);$("pmsg").textContent="";fit()}
+  if(to==="set")drawSet();
+  scrollTo(0,0);
+}
+$("bHome").onclick=()=>show("home");
+
+/* ============================ Google Drive backup ============================ */
+let syncing=false,syncT=null;
+function cloud(){
+  const c=$("cloud"),n=Object.values(items).filter(r=>r.saved&&r.dirty).length;
+  c.className="";
+  if(!cfg.url){c.textContent="Google Drive: not connected";return}
+  if(n){c.classList.add("wait");c.textContent=navigator.onLine?`☁ Backing up ${n}…`:`☁ ${n} waiting for internet`;return}
+  c.classList.add("ok");c.textContent="✓ Connected: "+(cfg.email||"Google Drive");
+}
+async function post(body){
+  const res=await fetch(cfg.url,{method:"POST",body:JSON.stringify({key:cfg.key,...body})});
+  const j=await res.json();if(!j.ok)throw new Error(j.error||"refused");return j;
+}
+function queueSync(ms){clearTimeout(syncT);syncT=setTimeout(sync,ms||0);cloud()}
+const b64=blob=>new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(",")[1]);fr.onerror=no;fr.readAsDataURL(blob)});
+async function sync(){
+  cloud();
+  if(syncing||!cfg.url||!navigator.onLine)return;
+  syncing=true;
+  try{
+    for(const r of Object.values(items)){
+      if(!r.saved||!r.dirty)continue;
+      const pdf=await makePdf(r);
+      await post({id:r.id,type:TYPES[r.type].n,name:r.file,record:{...r,dirty:false},pdf:await b64(pdf)});
+      if(items[r.id]){items[r.id].dirty=false;items[r.id].synced=Date.now();saveAll()}
+      cloud();if(view==="home")drawList();
+    }
+  }catch(e){$("cloud").className="wait";$("cloud").textContent="☁ Backup paused – will retry"}
+  syncing=false;cloud();
+}
+addEventListener("online",()=>queueSync(1500));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)queueSync(1500)});
+setInterval(()=>queueSync(0),60000);
+
+/* settings */
+$("cloud").onclick=()=>show("set");
+function drawSet(){
+  $("setAcct").textContent=cfg.url?"✓ "+(cfg.email||"Connected"):"Not connected";
+  $("codeH").textContent=cfg.url?"Change Google account":"Connect Google account";
+  $("bConnect").textContent=cfg.url?"Change account":"Connect";
+  $("setMsg").textContent="";$("bkMsg").textContent="";
+}
+function readCode(s){
+  s=s.trim();
+  try{const j=JSON.parse(decodeURIComponent(escape(atob(s.replace(/^.*?code[:=]\s*/i,"").replace(/\s/g,"")))));if(j.u&&j.k)return j}catch(e){}
+  return null;
+}
+async function connectWith(text,m){
+  const c=readCode(text||"");
+  if(!c){m.textContent="✗ That is not a connection code. Copy it again from the backup page.";return}
+  if(!navigator.onLine){m.textContent="✗ No internet right now. Connect to Wi-Fi or mobile data and try again.";return}
+  m.textContent="Connecting…";
+  const old=cfg;cfg={url:c.u,key:c.k};
+  try{const j=await post({ping:1});cfg.email=j.email||"";saveCfg();
+    Object.values(items).forEach(r=>{if(r.saved)r.dirty=true});saveAll();     // copy everything to the (new) account
+    $("code").value="";if(view==="set")drawSet();m.textContent="✓ Connected to "+(cfg.email||"Google Drive")+". Saved proformas are being copied now.";queueSync(500)}
+  catch(e){cfg=old;m.textContent="✗ Could not connect. Check the code and the internet, then try again."}
+  cloud();$("firstRun").hidden=!!cfg.url;
+}
+$("bConnect").onclick=()=>connectWith($("code").value,$("setMsg"));
+async function clip(){try{return await navigator.clipboard.readText()}catch(e){return null}}
+$("bPaste").onclick=async()=>{const t=await clip();if(t){$("code").value=t;connectWith(t,$("setMsg"))}else{$("code").focus();$("setMsg").textContent="Tap the box above, then tap Paste."}};
+$("bPasteHome").onclick=async()=>{const t=await clip();if(t)connectWith(t,$("frMsg"));else{show("set");$("code").focus();$("setMsg").textContent="Tap the box above, then tap Paste, then Connect."}};
+$("bSync").onclick=()=>{if(!cfg.url){$("setMsg").textContent="Connect a Google account first.";return}
+  toast(navigator.onLine?"Backing up…":"No internet – it will back up automatically later.");queueSync(0)};
+
+/* backup file */
+$("bBk").onclick=async()=>{
+  const saved=Object.fromEntries(Object.entries(items).filter(([k,r])=>r.saved)),n=Object.keys(saved).length,m=$("bkMsg");
+  if(!n){m.textContent="Nothing saved yet.";return}
+  const name="Proformas backup "+dmy(today())+".json",blob=new Blob([JSON.stringify({app:"checking-proformas",v:1,items:saved})],{type:"application/json"});
+  const file=new File([blob],name,{type:"application/json"});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:name});else saveFile(blob,name);m.textContent=`Backup file with ${n} proformas made.`}
+  catch(e){m.textContent=e&&e.name==="AbortError"?"":"Could not make the backup file."}
+};
+$("bRs").onclick=()=>$("rsf").click();
+$("rsf").onchange=async()=>{
+  const f=$("rsf").files[0],m=$("bkMsg");if(!f)return;
+  try{const d=JSON.parse(await f.text()),its=d.items||{};let a=0;
+    for(const id in its){const r=its[id];if(!r||!r.v||!TYPES[r.type]||items[id])continue;items[id]=r;a++}
+    saveAll();m.textContent=`Loaded ${a} proformas. Nothing was deleted.`}
+  catch(e){m.textContent="That file is not a proforma backup."}
+  $("rsf").value="";
+};
+
+/* ============================ start ============================ */
+show("home");cloud();$("firstRun").hidden=!!cfg.url;queueSync(3000);
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
