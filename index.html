@@ -81,6 +81,8 @@ main{max-width:1060px;margin:0 auto;padding:22px 18px calc(60px + env(safe-area-
 .tag.ok{background:#dff3e5;border-color:#1f7a3e;color:#0f4d26}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 .acts .btn{flex:1 1 120px;font-size:19px;white-space:nowrap}
+#pend{border-radius:14px;padding:12px 16px;margin:0 0 14px;font-size:20px;font-weight:800;border:2.5px solid #000}
+#pend.w{background:#fff3c4}#pend.ok{background:#dff3e5;border-color:#1f7a3e;color:#0f4d26}
 .empty{background:#fff;border:2.5px dashed #000;border-radius:18px;padding:26px;text-align:center;font-size:19px}
 </style>
 <section id="vHome"><div class="hL">
@@ -95,6 +97,7 @@ main{max-width:1060px;margin:0 auto;padding:22px 18px calc(60px + env(safe-area-
   <div class="types" id="types"></div>
 </div><div class="hR">
   <h3>Saved proformas</h3>
+  <div id="pend" hidden></div>
   <input id="q" type="search" placeholder="Search name, account or meter no." aria-label="Search saved proformas" autocomplete="off">
   <div id="list"></div>
 </div></section>
@@ -601,8 +604,15 @@ $("bHome").onclick=()=>show("home");
 
 /* ============================ Google Drive backup ============================ */
 let syncing=false,syncT=null;
+function pend(n){
+  const p=$("pend"),total=Object.values(items).filter(r=>r.saved).length;
+  if(!total){p.hidden=true;return}
+  p.hidden=false;p.className=n?"w":"ok";
+  p.textContent=n?`⚠ ${n} not backed up yet – ${navigator.onLine?(cfg.url?"backing up now…":"connect Google Drive"):"open the app when you have internet"}`:"✓ All saved proformas are in Google Drive";
+}
 function cloud(){
   const c=$("cloud"),n=Object.values(items).filter(r=>r.saved&&r.dirty).length;
+  pend(n);
   c.className="";
   if(!cfg.url){c.textContent="✕ Disconnected";return}
   if(n){c.classList.add("wait");c.textContent=navigator.onLine?`☁ Backing up ${n}…`:`☁ ${n} waiting for internet`;return}

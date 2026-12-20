@@ -1,6 +1,6 @@
 // Keeps the app working with no internet, and always shows the newest version when online.
 // After changing any file, raise the version number.
-const C="checking-proformas-v5";
+const C="checking-proformas-v6";
 const F=["./","index.html","html2canvas.min.js","jspdf.umd.min.js","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(C).then(c=>Promise.all(F.map(u=>fetch(u,{cache:"reload"}).then(r=>{if(r.ok)return c.put(u,r)})))));
