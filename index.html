@@ -35,7 +35,8 @@ main{max-width:1060px;margin:0 auto;padding:22px 18px calc(60px + env(safe-area-
 /* header */
 .top{position:sticky;top:0;z-index:6;background:linear-gradient(135deg,#0d0d0f,#2a2d33);color:#fff;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 18px 10px;box-shadow:0 4px 16px rgba(0,0,0,.25)}
 .logo{width:50px;height:50px;border-radius:14px;background:#fff;display:grid;place-items:center;flex:none}
-.ht{flex:1 1 180px}
+.ht{flex:0 1 auto}
+.who{flex:1 1 140px;text-align:center;color:#fff;font-size:26px;font-weight:800;letter-spacing:.3px;white-space:nowrap}
 .ht h1{font-size:24px;line-height:1.1;margin:0}
 .ht small{display:block;color:#d9dce1;font-size:15px;font-weight:600}
 #cloud{border:2px solid #fff;border-radius:30px;padding:7px 14px;font-size:16px;font-weight:700;background:transparent;color:#fff;min-height:44px}
@@ -48,6 +49,7 @@ main{max-width:1060px;margin:0 auto;padding:22px 18px calc(60px + env(safe-area-
 <div class="top">
   <div class="logo"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" fill="#ffd23f" stroke="#000" stroke-width="1.3" stroke-linejoin="round"/></svg></div>
   <div class="ht"><h1 id="ttl">Checking Proformas</h1><small>PESCO · M&amp;T Peshawar</small></div>
+  <div class="who">Hamid Ali</div>
   <button id="cloud" type="button">Google Drive: not connected</button>
   <button class="btn" id="bHome" type="button">All proformas</button>
 </div>
