@@ -43,6 +43,9 @@ main{max-width:1060px;margin:0 auto;padding:22px 18px calc(60px + env(safe-area-
 #cloud.ok{background:#1f7a3e;border-color:#1f7a3e}
 #cloud.wait{background:#fff3c4;color:#000;border-color:#fff3c4}
 #bHome{background:#fff;color:#000;min-height:48px;padding:6px 16px;font-size:19px}
+#bText{background:#fff;color:#000;border:0;border-radius:12px;min-height:44px;min-width:58px;font-weight:900;font-size:20px}
+body.z1 #vHome,body.z1 #vForm,body.z1 #vSet{zoom:1.12}
+body.z2 #vHome,body.z2 #vForm,body.z2 #vSet{zoom:1.25}
 </style>
 </head>
 <body>
@@ -50,6 +53,7 @@ main{max-width:1060px;margin:0 auto;padding:22px 18px calc(60px + env(safe-area-
   <div class="logo"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" fill="#ffd23f" stroke="#000" stroke-width="1.3" stroke-linejoin="round"/></svg></div>
   <div class="ht"><h1 id="ttl">Checking Proformas</h1><small>PESCO · M&amp;T Peshawar</small></div>
   <div class="who">Hamid Ali</div>
+  <button id="bText" type="button" aria-label="Change text size">A+</button>
   <button id="cloud" type="button">✕ Disconnected</button>
   <button class="btn" id="bHome" type="button">All proformas</button>
 </div>
@@ -60,12 +64,12 @@ main{max-width:1060px;margin:0 auto;padding:22px 18px calc(60px + env(safe-area-
 #vHome h2{font-size:34px;line-height:1.1;margin:4px 0 6px;letter-spacing:-.3px}
 .types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0 28px}
 @media(max-width:560px){.types{grid-template-columns:1fr}}
-.type{position:relative;overflow:hidden;display:grid;grid-template-columns:60px minmax(0,1fr);column-gap:16px;align-content:start;text-align:left;color:#fff;border:0;border-radius:22px;padding:20px;min-height:170px;background:linear-gradient(140deg,var(--c),color-mix(in srgb,var(--c) 68%,#000));box-shadow:0 10px 24px color-mix(in srgb,var(--c) 35%,transparent),0 3px 0 color-mix(in srgb,var(--c) 55%,#000)}
+.type{position:relative;overflow:hidden;display:grid;grid-template-columns:60px minmax(0,1fr);column-gap:16px;grid-template-rows:auto auto 1fr;align-content:stretch;text-align:left;color:#fff;border:0;border-radius:22px;padding:20px;min-height:170px;background:linear-gradient(140deg,var(--c),color-mix(in srgb,var(--c) 68%,#000));box-shadow:0 10px 24px color-mix(in srgb,var(--c) 35%,transparent),0 3px 0 color-mix(in srgb,var(--c) 55%,#000)}
 .type:active{transform:scale(.98)}
 .type i{grid-row:1/4;width:58px;height:58px;border-radius:50%;background:#fff;color:var(--c);font:800 32px/58px -apple-system,Arial;text-align:center;font-style:normal;box-shadow:0 3px 0 rgba(0,0,0,.25)}
 .type b{font-size:26px;line-height:1.15}
 .type span{font-size:17px;margin-top:4px}
-.type .go{justify-self:start;margin-top:12px;background:#fff;color:var(--c);font-weight:800;font-size:17px;padding:6px 14px;border-radius:30px}
+.type .go{justify-self:start;align-self:end;margin-top:12px;background:#fff;color:var(--c);font-weight:800;font-size:17px;padding:6px 14px;border-radius:30px}
 .type svg{position:absolute;right:-14px;bottom:-16px;width:130px;height:130px;color:#fff;opacity:.15;pointer-events:none}
 #vHome h3{font-size:26px;margin:0 0 12px}
 #q{margin-bottom:14px}
@@ -81,6 +85,16 @@ main{max-width:1060px;margin:0 auto;padding:22px 18px calc(60px + env(safe-area-
 .tag.ok{background:#dff3e5;border-color:#1f7a3e;color:#0f4d26}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 .acts .btn{flex:1 1 120px;font-size:19px;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.stats div{background:#fff;border-radius:16px;box-shadow:inset 0 0 0 2px #000;padding:10px 8px;text-align:center}
+.stats b{display:block;font-size:34px;line-height:1.1}
+.stats span{font-size:16px;font-weight:700}
+.rep{background:#fff;border-radius:18px;box-shadow:inset 0 0 0 2px #000;padding:14px 16px;margin:0 0 20px}
+.rep>b{font-size:21px}
+.rrow{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}
+.rrow input{flex:1 1 170px}.rrow .btn{flex:1 1 170px}
+.made{grid-column:1/-1;text-align:center;font-size:18px;font-weight:700;color:#333;margin:30px 0 4px}
+.made span{color:#c1121f}
 #pend{border-radius:14px;padding:12px 16px;margin:0 0 14px;font-size:20px;font-weight:800;border:2.5px solid #000}
 #pend.w{background:#fff3c4}#pend.ok{background:#dff3e5;border-color:#1f7a3e;color:#0f4d26}
 .empty{background:#fff;border:2.5px dashed #000;border-radius:18px;padding:26px;text-align:center;font-size:19px}
@@ -96,11 +110,18 @@ main{max-width:1060px;margin:0 auto;padding:22px 18px calc(60px + env(safe-area-
   <p class="hint">Tap the type of checking. Everything saves on this iPad – no internet needed.</p>
   <div class="types" id="types"></div>
 </div><div class="hR">
+  <div class="stats" id="stats"></div>
+  <div class="rep">
+    <b>Daily report</b>
+    <div class="rrow"><input id="repDate" type="date" aria-label="Report date"><button class="btn" id="bRep" type="button">📋&nbsp; Make report</button></div>
+    <p class="hint" id="repMsg"></p>
+  </div>
   <h3>Saved proformas</h3>
   <div id="pend" hidden></div>
   <input id="q" type="search" placeholder="Search name, account or meter no." aria-label="Search saved proformas" autocomplete="off">
+  <div class="rrow" style="margin-bottom:14px"><input id="qd" type="date" aria-label="Show one date"><button class="btn alt" id="qdAll" type="button">All dates</button></div>
   <div id="list"></div>
-</div></section>
+</div><p class="made">Made with <span>♥</span> by Saad</p></section>
 
 <!-- ======================= FORM ======================= -->
 <style>
@@ -272,6 +293,17 @@ table.pf td.c{font-weight:700}
   <div class="row"><button class="btn alt" id="mNo" type="button">Cancel</button><button class="btn" id="mYes" type="button">🗑&nbsp; Delete</button></div>
 </div></div>
 <div id="toast" role="status"></div>
+<div id="tick" aria-hidden="true"><div><svg viewBox="0 0 52 52" width="170" height="170"><circle cx="26" cy="26" r="25" fill="#1f9d4c"/><path d="M14 27l8 8 16-17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><p>Saved</p><small id="tickName"></small></div></div>
+<style>
+#tick{display:none;position:fixed;inset:0;z-index:30;background:rgba(255,255,255,.94);align-items:center;justify-content:center;text-align:center}
+#tick.on{display:flex;animation:tk 1.8s ease forwards}
+#tick p{font-size:44px;font-weight:900;margin:10px 0 4px;color:#0f4d26}
+#tick small{font-size:20px;font-weight:700}
+@keyframes tk{0%{opacity:0}10%{opacity:1}80%{opacity:1}100%{opacity:0}}
+.ph{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.ph img{max-width:220px;max-height:220px;border-radius:12px;border:2px solid #000;object-fit:cover}
+.ph label.btn{display:inline-flex;align-items:center;cursor:pointer}
+</style>
 <div id="pdfsrc" aria-hidden="true"></div>
 
 <!-- landscape: iPad turned sideways (switches automatically) -->
@@ -339,6 +371,34 @@ try{cfg=JSON.parse(localStorage.getItem(CK)||"{}")}catch(e){cfg={}}
 const saveAll=()=>{try{localStorage.setItem(LK,JSON.stringify(items));return true}catch(e){toast("⚠ iPad storage is full – could not save");return false}};
 const saveCfg=()=>{try{localStorage.setItem(CK,JSON.stringify(cfg))}catch(e){}};
 
+/* meter photos live in IndexedDB (too big for normal storage) */
+const PH={db:null,
+  open(){return this.db||(this.db=new Promise((ok,no)=>{const q=indexedDB.open("proforma-photos",1);q.onupgradeneeded=()=>q.result.createObjectStore("p");q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}))},
+  async run(mode,fn){const d=await this.open();return new Promise((ok,no)=>{const t=d.transaction("p",mode),r=fn(t.objectStore("p"));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)})},
+  get(id){return this.run("readonly",s=>s.get(id)).catch(()=>null)},
+  put(id,b){return this.run("readwrite",s=>s.put(b,id))},
+  del(id){return this.run("readwrite",s=>s.delete(id)).catch(()=>{})}};
+async function shrink(file){
+  const url=URL.createObjectURL(file);
+  try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+    const k=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement("canvas");
+    c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    return await new Promise(ok=>c.toBlob(ok,"image/jpeg",.8));
+  }finally{URL.revokeObjectURL(url)}
+}
+/* a saved proforma is never changed – the first edit makes a working copy */
+function ensureDraft(){
+  if(!cur.saved)return;
+  const c=JSON.parse(JSON.stringify(cur));c.id=newId();c.saved=false;c.title="";c.synced=0;c.dirty=false;c.from=cur.title;
+  if(cur.photo){const old=cur.id;PH.get(old).then(b=>b&&PH.put(c.id,b))}
+  cur=items[c.id]=c;
+}
+async function showPhoto(){
+  const img=$("phImg");if(!img)return;
+  const b=cur.photo?await PH.get(cur.id):null;
+  if(img.src.startsWith("blob:"))URL.revokeObjectURL(img.src);
+  if(b){img.src=URL.createObjectURL(b);img.hidden=false;$("phDel").hidden=false}else{img.removeAttribute("src");img.hidden=true;$("phDel").hidden=true}
+}
 /* remembered entries become suggestions (e.g. meter makes) */
 function fillLists(){
   const seen={};Object.keys(LISTS).forEach(k=>seen[k]=new Set(LISTS[k]));
@@ -368,7 +428,11 @@ function buildForm(t){
   <div class="sec"><h4>Installed meter</h4><div class="g">
     ${fld("mno","7. "+T.f7,{wide:1})}${fld("mmk","8. Make")}${fld("mam","9. Amps")}
     ${fld("simno","SIM No.",{num:1})}${fld("simid","SIM ID.")}
-  </div></div>`;
+  </div></div>
+  <div class="sec"><h4>Meter photo (optional)</h4><p class="hint">Saved with this proforma and copied to Google Drive as a picture. It is not put on the PDF.</p>
+    <div class="ph"><img id="phImg" alt="Meter photo" hidden>
+      <label class="btn" for="phIn">📷&nbsp; Take / choose photo</label><input id="phIn" type="file" accept="image/*" capture="environment" hidden>
+      <button class="btn red" id="phDel" type="button" hidden>Remove photo</button></div></div>`;
   s[1]=`<div class="sec"><h4>Readings of the installed meter (item 7)</h4><p class="hint">${T.main==="ie"?"Grey text in each box shows the meter display code.":"Type the code and the reading as shown on the meter."}</p>${T.main==="ie"?ieGrid("m"):sGrid("m")}</div>`;
   s[2]=`<div class="sec"><h4>10. ${esc(T.r10)}</h4>${meter("r")}${T.t10==="ie"?ieGrid("t10"):sGrid("t10")}</div>
   <div class="sec"><h4>11. Removed Backup Meter</h4>${meter("b")}${sGrid("t11")}</div>`;
@@ -413,7 +477,8 @@ $("formBody").addEventListener("keydown",e=>{
 /* typing: a saved proforma is never changed – the first edit makes a working copy */
 $("formBody").addEventListener("input",e=>{
   const id=e.target.id;if(!cur||!id)return;
-  if(cur.saved){const c=JSON.parse(JSON.stringify(cur));c.id=newId();c.saved=false;c.title="";c.synced=0;c.dirty=false;c.from=cur.title;cur=items[c.id]=c;}
+  if(e.target.type==="file")return;
+  ensureDraft();
   cur.v[id]=e.target.value;
   if(id==="ctr"){const m=e.target.value.match(/^\s*(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)\s*$/);
     if(m&&(!cur.v.mf||cur.mfAuto)){const v=String(+(m[1]/m[2]).toFixed(3));cur.v.mf=v;cur.mfAuto=true;const mf=$("mf");if(mf)mf.value=v}}
@@ -427,7 +492,12 @@ function openForm(r,n){
   document.body.style.setProperty("--tc",TYPES[r.type].c);
   fillLists();
   $("formBody").innerHTML=buildForm(r.type);
-  document.querySelectorAll("#formBody input,#formBody textarea").forEach(e=>{e.value=r.v[e.id]??""});
+  document.querySelectorAll("#formBody input,#formBody textarea").forEach(e=>{if(e.type!=="file")e.value=r.v[e.id]??""});
+  $("phIn").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+    try{const b=await shrink(f);ensureDraft();await PH.put(cur.id,b);cur.photo=true;cur.updated=Date.now();$("fState").textContent="Draft – not saved yet";saveAll();showPhoto()}
+    catch(err){toast("Could not use that photo")}};
+  $("phDel").onclick=async()=>{ensureDraft();await PH.del(cur.id);cur.photo=false;cur.updated=Date.now();$("fState").textContent="Draft – not saved yet";saveAll();showPhoto()};
+  showPhoto();
   $("fType").textContent=(ORDER.indexOf(r.type)+1)+". "+TYPES[r.type].n;
   $("fState").textContent=r.saved?"Saved: "+r.title+" – changes will be saved as a new copy":(r.from?"Draft copy of "+r.from:"Draft – not saved yet");
   show("form");showStep(n||0);
@@ -442,7 +512,7 @@ $("bSave").onclick=()=>{
   if(k>1){title+=` (${k})`;file+=` (${k})`}
   cur.saved=true;cur.title=title;cur.file=file+".pdf";
   cur.savedAt=Date.now();cur.dirty=true;
-  if(saveAll()){toast("✓ Saved: "+cur.title);fillLists();show("home");queueSync(1500)}
+  if(saveAll()){const t=$("tick");$("tickName").textContent=cur.title;t.classList.remove("on");void t.offsetWidth;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),1900);fillLists();show("home");queueSync(1500)}
 };
 
 /* ============================ A4 render (from a record) ============================ */
@@ -536,25 +606,59 @@ $("types").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;
   items[r.id]=r;saveAll();openForm(r,0);
 };
 function drawList(){
-  const q=$("q").value.trim().toLowerCase();
+  const q=$("q").value.trim().toLowerCase(),qd=$("qd").value;
   // empty drafts that were never typed in are cleaned away
-  Object.values(items).forEach(r=>{if(!r.saved&&r.created===r.updated&&r!==cur)delete items[r.id]});
+  Object.values(items).forEach(r=>{if(!r.saved&&r.created===r.updated&&r!==cur){PH.del(r.id);delete items[r.id]}});
   const arr=Object.values(items).sort((a,b)=>(b.savedAt||b.updated)-(a.savedAt||a.updated))
-    .filter(r=>!q||[r.title,r.v.name,r.v.acct,r.v.mno,TYPES[r.type].n].join(" ").toLowerCase().includes(q));
+    .filter(r=>!q||[r.title,r.v.name,r.v.acct,r.v.mno,TYPES[r.type].n].join(" ").toLowerCase().includes(q))
+    .filter(r=>!qd||dayOf(r.savedAt||r.updated)===qd);
+  drawStats();
   $("list").innerHTML=arr.length?arr.map(r=>{
     const st=!r.saved?`<span class="tag d">Draft – not saved</span>`:r.dirty?`<span class="tag w">Waiting to back up</span>`:`<span class="tag ok">In Google Drive ✓</span>`;
     return `<div class="card" style="--c:${TYPES[r.type].c}">
       <div class="n">📄 ${esc(r.saved?r.title:TYPES[r.type].n+" (draft)")}</div>
       <div class="m">${esc(r.v.name||"–")}</div>
-      <div class="tags"><span class="tag t">${esc(TYPES[r.type].n)}</span>${st}</div>
+      <div class="tags"><span class="tag t">${esc(TYPES[r.type].n)}</span>${st}${r.photo?`<span class="tag">📷 Photo</span>`:""}</div>
       <div class="m">Acc ${esc(r.v.acct||"–")} · Meter ${esc(r.v.mno||"–")}</div>
       <div class="acts">${r.saved?`<button class="btn" data-p="${esc(r.id)}" type="button">📄 Open PDF</button>`:`<button class="btn" data-o="${esc(r.id)}" type="button">✎ Continue</button>`}
       <button class="btn red" data-x="${esc(r.id)}" type="button">🗑 Delete</button></div></div>`}).join("")
-    :`<div class="empty">${q?"No proforma matches that search.":"No saved proformas yet.<br>Tap one of the four types to start."}</div>`;
+    :`<div class="empty">${q||qd?"No proforma matches that search or date.":"No saved proformas yet.<br>Tap one of the four types to start."}</div>`;
 }
 $("list").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.o)openForm(items[d.o],0);if(d.p){cur=items[d.p];show("prev")}if(d.x)askDel(d.x)};
-$("q").oninput=drawList;
+$("q").oninput=drawList;$("qd").onchange=drawList;$("qdAll").onclick=()=>{$("qd").value="";drawList()};
+const dayOf=t=>{const d=new Date(t);return`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`};
+function drawStats(){
+  const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
+  const w0=t0-((now.getDay()+6)%7)*864e5,m0=new Date(now.getFullYear(),now.getMonth(),1).getTime();
+  const s=Object.values(items).filter(r=>r.saved).map(r=>r.savedAt);
+  const c=f=>s.filter(f).length;
+  $("stats").innerHTML=[["Today",c(x=>x>=t0)],["This week",c(x=>x>=w0)],["This month",c(x=>x>=m0)]].map(([l,n])=>`<div><b>${n}</b><span>${l}</span></div>`).join("");
+}
+/* daily report: one PDF listing every proforma saved that day */
+$("repDate").value=today();
+$("bRep").onclick=async()=>{
+  const d=$("repDate").value||today(),m=$("repMsg");
+  const list=Object.values(items).filter(r=>r.saved&&dayOf(r.savedAt)===d).sort((a,b)=>a.savedAt-b.savedAt);
+  if(!list.length){m.textContent="No proformas were saved on "+dmy(d)+".";return}
+  try{
+    const pdf=new jspdf.jsPDF({unit:"mm",format:"a4"});
+    const head=()=>{pdf.setFont("helvetica","bold");pdf.setFontSize(15);pdf.text("Daily checking report - "+dmy(d),14,18);
+      pdf.setFontSize(11);pdf.setFont("helvetica","normal");pdf.text("Hamid Ali  |  PESCO M&T Peshawar  |  "+list.length+" proforma"+(list.length>1?"s":""),14,25)};
+    const cols=[["#",8],["Time",14],["Type",36],["Consumer",52],["Account No.",30],["Meter No.",28],["Drive",14]];
+    const row=(cells,y,bold)=>{let x=14;pdf.setFont("helvetica",bold?"bold":"normal");
+      const lines=cells.map((c,i)=>pdf.splitTextToSize(String(c),cols[i][1]-2)),h=Math.max(...lines.map(l=>l.length))*4.6+3;
+      lines.forEach((l,i)=>{pdf.rect(x,y,cols[i][1],h);pdf.text(l,x+1,y+4.8);x+=cols[i][1]});return h};
+    head();pdf.setFontSize(9.5);let y=32;y+=row(cols.map(c=>c[0]),y,true);
+    list.forEach((r,i)=>{const t=new Date(r.savedAt);
+      const cells=[i+1,`${p2(t.getHours())}:${p2(t.getMinutes())}`,TYPES[r.type].n,r.v.name||"-",r.v.acct||"-",r.v.mno||"-",r.dirty?"No":"Yes"];
+      if(y>270){pdf.addPage();head();pdf.setFontSize(9.5);y=32;y+=row(cols.map(c=>c[0]),y,true)}
+      y+=row(cells,y,false)});
+    const name="Daily report "+dmy(d)+".pdf",blob=pdf.output("blob"),file=new File([blob],name,{type:"application/pdf"});
+    if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:name});else saveFile(blob,name);
+    m.textContent="Report made: "+list.length+" proforma"+(list.length>1?"s":"")+" on "+dmy(d)+".";
+  }catch(e){m.textContent=e&&e.name==="AbortError"?"":"Could not make the report."}
+};
 
 /* ============================ delete (iPad only) ============================ */
 let delId=null;
@@ -563,7 +667,7 @@ function askDel(id){const r=items[id];delId=id;
   $("mWarn").textContent=!r.saved?"This draft was never saved.":r.dirty?"⚠ This one is NOT in Google Drive yet. If you delete it now it is gone for good.":"It stays in Google Drive as a backup. This only removes it from the iPad.";
   $("modal").style.display="flex"}
 $("mNo").onclick=()=>$("modal").style.display="none";
-$("mYes").onclick=()=>{delete items[delId];saveAll();$("modal").style.display="none";if(cur&&cur.id===delId)cur=null;toast("Deleted from the iPad");drawList()};
+$("mYes").onclick=()=>{PH.del(delId);delete items[delId];saveAll();$("modal").style.display="none";if(cur&&cur.id===delId)cur=null;toast("Deleted from the iPad");drawList()};
 
 /* ============================ A4 view: share / save / edit ============================ */
 function fit(){const w=$("sheets").clientWidth,z=Math.min(1,w/794);document.querySelectorAll("#sheets .page").forEach(p=>p.style.zoom=z)}
@@ -632,7 +736,10 @@ async function sync(){
     for(const r of Object.values(items)){
       if(!r.saved||!r.dirty)continue;
       const pdf=await makePdf(r);
-      await post({id:r.id,type:TYPES[r.type].n,name:r.file,record:{...r,dirty:false},pdf:await b64(pdf)});
+      const sd=new Date(r.savedAt||Date.now()),month=`${sd.getFullYear()}-${p2(sd.getMonth()+1)} ${sd.toLocaleString("en-GB",{month:"long"})}`;
+      const ph=r.photo?await PH.get(r.id):null;
+      await post({id:r.id,type:TYPES[r.type].n,month,name:r.file,record:{...r,dirty:false},pdf:await b64(pdf),
+        ...(ph?{photo:await b64(ph),photoName:r.file.replace(/\.pdf$/,"")+" - meter photo.jpg"}:{})});
       if(items[r.id]){items[r.id].dirty=false;items[r.id].synced=Date.now();saveAll()}
       cloud();if(view==="home")drawList();
     }
@@ -694,6 +801,10 @@ $("rsf").onchange=async()=>{
   $("rsf").value="";
 };
 
+/* text size: A+ makes the app writing bigger (not the PDF) */
+let zl=0;try{zl=+localStorage.getItem("proformas-zoom")||0}catch(e){}
+function applyZ(){document.body.classList.remove("z1","z2");if(zl)document.body.classList.add("z"+zl);$("bText").textContent=["A+","A++","A"][zl]}
+$("bText").onclick=()=>{zl=(zl+1)%3;try{localStorage.setItem("proformas-zoom",zl)}catch(e){}applyZ()};applyZ();
 /* ============================ start ============================ */
 show("home");cloud();$("firstRun").hidden=!!cfg.url;queueSync(3000);
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
