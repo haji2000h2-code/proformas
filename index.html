@@ -42,7 +42,7 @@ main{max-width:1060px;margin:0 auto;padding:22px 18px calc(60px + env(safe-area-
 .who small{display:block;font-size:15px;font-weight:600;color:#e3e6ea;letter-spacing:0}
 #bXL{background:#fff;color:#000;border:0;border-radius:12px;min-height:44px;min-width:58px;font-weight:900;font-size:18px}
 #bXL.on{background:#ffd23f}
-#bHome{background:#fff;color:#000;min-height:48px;padding:6px 16px;font-size:19px}
+#bHome,#bBack{background:#fff;color:#000;min-height:48px;padding:6px 16px;font-size:19px}
 #bText{background:#fff;color:#000;border:0;border-radius:12px;min-height:44px;min-width:58px;font-weight:900;font-size:20px}
 /* extra-large mode: bolder, higher contrast (app only – never the PDFs) */
 body.xl main .hint,body.xl main small,body.xl main .m,body.xl main .fl>small{color:#000!important;font-weight:700}
@@ -53,8 +53,8 @@ body.xl .btn{font-weight:900}
 </head>
 <body>
 <div class="top">
-  <div class="logo"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" fill="#ffd23f" stroke="#000" stroke-width="1.3" stroke-linejoin="round"/></svg></div>
-  <div class="ht"><h1 id="ttl">M&amp;T Field Office</h1><small>PESCO · M&amp;T Peshawar</small></div>
+  <button class="btn" id="bBack" type="button">←&nbsp;Back</button>
+  <div class="ht"><h1 id="ttl">M&amp;T Field Office</h1><small>PESCO</small></div>
   <div class="who">Hamid Ali<small id="todayTxt"></small></div>
   <button id="bText" type="button" aria-label="Change text size">A+</button>
   <button id="bXL" type="button" aria-label="Extra-large mode">XL</button>
@@ -855,7 +855,7 @@ $("bRep").onclick=async()=>{
   try{
     const pdf=new jspdf.jsPDF({unit:"mm",format:"a4"});
     const head=()=>{pdf.setFont("helvetica","bold");pdf.setFontSize(15);pdf.text("Daily checking report - "+dmy(d),14,18);
-      pdf.setFontSize(11);pdf.setFont("helvetica","normal");pdf.text("Hamid Ali  |  PESCO M&T Peshawar  |  "+list.length+" proforma"+(list.length>1?"s":""),14,25)};
+      pdf.setFontSize(11);pdf.setFont("helvetica","normal");pdf.text("Hamid Ali  |  PESCO  |  "+list.length+" proforma"+(list.length>1?"s":""),14,25)};
     const cols=[["#",8],["Time",14],["Type",36],["Consumer",52],["Account No.",30],["Meter No.",28],["Drive",14]];
     const row=(cells,y,bold)=>{let x=14;pdf.setFont("helvetica",bold?"bold":"normal");
       const lines=cells.map((c,i)=>pdf.splitTextToSize(String(c),cols[i][1]-2)),h=Math.max(...lines.map(l=>l.length))*4.6+3;
@@ -907,13 +907,16 @@ $("bEdit").onclick=()=>openForm(cur,0);
 /* ============================ views ============================ */
 const VIEWS={main:"vMain",home:"vHome",form:"vForm",prev:"vPrev",set:"vSet",dp:"vDP",dpv:"vDPV",let:"vLet",letf:"vLetF",letv:"vLetV",hist:"vHist"};
 const TTL={main:"M&T Field Office",home:"Proformas",set:"Google Drive backup",dp:"Daily Progress",dpv:"Daily Progress – View",let:"Letters",letf:"Letter",letv:"Letter",hist:"Consumer history"};
-function show(to){
+let back=[];        // screens to go back to (the "← Back" button)
+function show(to,goingBack){
   if((to==="form"||to==="prev")&&!cur)to="home";
+  if(!goingBack&&view!==to){const i=back.indexOf(to);if(i>=0)back=back.slice(0,i);else back.push(view)}
+  if(to==="main")back=[];
   if(view==="form"&&to!=="form"){clearTimeout(timer);saveAll()}
   view=to;
   Object.values(VIEWS).forEach(v=>$(v).style.display="none");
   $(VIEWS[to]).style.display="block";
-  $("bHome").style.display=to==="main"?"none":"";
+  $("bHome").style.display=$("bBack").style.display=to==="main"?"none":"";
   $("ttl").textContent=TTL[to]||TYPES[cur.type].n;
   applyZ();
   if(to==="main"){cur=null;drawMain()}
@@ -926,6 +929,7 @@ function show(to){
   scrollTo(0,0);
 }
 $("bHome").onclick=()=>show("main");
+$("bBack").onclick=()=>{let t=back.pop()||"main";if(t==="letf"&&!lcur)t=back.pop()||"let";show(t,true)};
 
 /* ============================ Google Drive backup ============================ */
 let syncing=false,syncT=null;
@@ -1128,7 +1132,7 @@ $("bSum").onclick=async()=>{
   try{
     const pdf=new jspdf.jsPDF({unit:"mm",format:"a4"}),d=dmyT(Date.now());
     pdf.setFont("helvetica","bold");pdf.setFontSize(18);pdf.text("Today's summary - "+d,14,18);
-    pdf.setFont("helvetica","normal");pdf.setFontSize(12);pdf.text("Hamid Ali  |  PESCO M&T Peshawar",14,25);
+    pdf.setFont("helvetica","normal");pdf.setFontSize(12);pdf.text("Hamid Ali  |  PESCO",14,25);
     let y=33;const sec=t=>{if(y>255){pdf.addPage();y=16}pdf.setFont("helvetica","bold");pdf.setFontSize(14);pdf.text(t,14,y);y+=3};
     sec(`Proformas (${P.length})`);
     y=P.length?pdfTable(pdf,[["#",9],["Time",15],["Type",38],["Consumer",58],["Account No.",32],["Meter No.",30]],P.map((r,i)=>[i+1,hm(r.savedAt),TYPES[r.type].n,r.v.name||"-",r.v.acct||"-",r.v.mno||"-"]),y,{fs:10.5})+9:y+8;
@@ -1205,7 +1209,7 @@ const dvTitle=()=>dvP==="d"?"Daily Progress – "+dmyT(Date.now()):dvP==="w"?"Da
   :dvP==="m"?"Daily Progress – "+new Date().toLocaleString("en-GB",{month:"long",year:"numeric"}):"Daily Progress – all entries";
 function drawDPV(){
   document.querySelectorAll("#dvSeg button").forEach(b=>b.classList.toggle("on",b.dataset.p===dvP));
-  const r=dvRows();$("dvTitle").textContent=dvTitle();$("dvSub").textContent=`Hamid Ali | PESCO M&T Peshawar | ${r.length} entr${r.length===1?"y":"ies"}`;$("dvMsg").textContent="";
+  const r=dvRows();$("dvTitle").textContent=dvTitle();$("dvSub").textContent=`Hamid Ali | PESCO | ${r.length} entr${r.length===1?"y":"ies"}`;$("dvMsg").textContent="";
   $("dvTable").innerHTML=r.length?`<table class="bigt"><tr><th style="width:60px">Sr.</th><th style="width:20%">Account No.</th><th>Remarks</th><th style="width:22%">To</th><th style="width:130px">Date &amp; Time</th></tr>`+
     r.map((e,i)=>`<tr class="r${i%3}"><td>${e.sr}</td><td>${esc(e.acct)}</td><td>${esc(e.rmk)}</td><td>${esc(e.to)}</td><td>${dmyT(e.at)}<br>${hm(e.at)}</td></tr>`).join("")+`</table>`
     :`<div class="empty">No entries for ${PL[dvP]}.</div>`;
@@ -1215,7 +1219,7 @@ $("dvShare").onclick=async()=>{
   try{
     const pdf=new jspdf.jsPDF({unit:"mm",format:"a4",orientation:"landscape"});
     pdf.setFont("helvetica","bold");pdf.setFontSize(22);pdf.text(pdfTxt(dvTitle()),12,16);
-    pdf.setFont("helvetica","normal");pdf.setFontSize(13);pdf.text(`Hamid Ali  |  PESCO M&T Peshawar  |  ${r.length} entr${r.length===1?"y":"ies"}`,12,23.5);
+    pdf.setFont("helvetica","normal");pdf.setFontSize(13);pdf.text(`Hamid Ali  |  PESCO  |  ${r.length} entr${r.length===1?"y":"ies"}`,12,23.5);
     pdfTable(pdf,[["Sr.",16],["Account No.",50],["Remarks",95],["To",66],["Date & Time",46]],r.map(e=>[e.sr,e.acct||"",e.rmk||"",e.to||"",dmyT(e.at)+"\n"+hm(e.at)]),29,{fs:15,lw:0.5,shade:true,x:12,top:12});
     await sharePdf(pdf.output("blob"),pdfTxt(dvTitle())+".pdf");
   }catch(e){$("dvMsg").textContent=e&&e.name==="AbortError"?"":"Could not make the PDF."}
@@ -1326,7 +1330,7 @@ function saveLetter(){
   L.old=old?[...(old.old||[]),...((old.file&&(old.file!==L.file||monthOf(old.date)!==monthOf(L.date)))?[{name:old.file,month:monthOf(old.date)}]:[])]:[];
   L.savedAt=old?old.savedAt:Date.now();L.created=old?old.created:(L.created||Date.now());L.updated=Date.now();L.dirty=true;
   letters[id]=L;
-  if(saveLetters()){dropDraft();lcur=null;showTick(L.title);fillLetterLists();openLetterView(id);queueSync(1500)}
+  if(saveLetters()){dropDraft();lcur=null;showTick(L.title);fillLetterLists();openLetterView(id);back=back.filter(v=>v!=="letf");queueSync(1500)}
 }
 function drawLetters(){
   const d=getDraft();$("lDraft").hidden=!d;
