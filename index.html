@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#16181c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Proformas">
+<meta name="apple-mobile-web-app-title" content="M&amp;T Field Office">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<title>Checking Proformas</title>
+<title>M&amp;T Field Office</title>
 <style>
 /* ====== base: white, black writing, big text (low eyesight) ====== */
 :root{--tc:#0a4a8c;--bg:#f3f4f6}
@@ -39,35 +39,101 @@ main{max-width:1060px;margin:0 auto;padding:22px 18px calc(60px + env(safe-area-
 .who{flex:1 1 140px;text-align:center;color:#fff;font-size:26px;font-weight:800;letter-spacing:.3px;white-space:nowrap}
 .ht h1{font-size:24px;line-height:1.1;margin:0}
 .ht small{display:block;color:#d9dce1;font-size:15px;font-weight:600}
-#cloud{border:2px solid #fff;border-radius:30px;padding:7px 14px;font-size:16px;font-weight:700;background:transparent;color:#fff;min-height:44px}
-#cloud.ok{background:#1f7a3e;border-color:#1f7a3e}
-#cloud.wait{background:#fff3c4;color:#000;border-color:#fff3c4}
+.who small{display:block;font-size:15px;font-weight:600;color:#e3e6ea;letter-spacing:0}
+#bXL{background:#fff;color:#000;border:0;border-radius:12px;min-height:44px;min-width:58px;font-weight:900;font-size:18px}
+#bXL.on{background:#ffd23f}
 #bHome{background:#fff;color:#000;min-height:48px;padding:6px 16px;font-size:19px}
 #bText{background:#fff;color:#000;border:0;border-radius:12px;min-height:44px;min-width:58px;font-weight:900;font-size:20px}
-body.z1 #vHome,body.z1 #vForm,body.z1 #vSet{zoom:1.12}
-body.z2 #vHome,body.z2 #vForm,body.z2 #vSet{zoom:1.25}
+/* extra-large mode: bolder, higher contrast (app only – never the PDFs) */
+body.xl main .hint,body.xl main small,body.xl main .m,body.xl main .fl>small{color:#000!important;font-weight:700}
+body.xl input,body.xl textarea{border-width:3.5px;font-weight:700}
+body.xl .card,body.xl .sec,body.xl .stats div,body.xl .rep{box-shadow:inset 0 0 0 3.5px #000}
+body.xl .btn{font-weight:900}
 </style>
 </head>
 <body>
 <div class="top">
   <div class="logo"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" fill="#ffd23f" stroke="#000" stroke-width="1.3" stroke-linejoin="round"/></svg></div>
-  <div class="ht"><h1 id="ttl">Checking Proformas</h1><small>PESCO · M&amp;T Peshawar</small></div>
-  <div class="who">Hamid Ali</div>
+  <div class="ht"><h1 id="ttl">M&amp;T Field Office</h1><small>PESCO · M&amp;T Peshawar</small></div>
+  <div class="who">Hamid Ali<small id="todayTxt"></small></div>
   <button id="bText" type="button" aria-label="Change text size">A+</button>
-  <button id="cloud" type="button">✕ Disconnected</button>
-  <button class="btn" id="bHome" type="button">All proformas</button>
+  <button id="bXL" type="button" aria-label="Extra-large mode">XL</button>
+  <button class="btn" id="bHome" type="button">⌂&nbsp;Home</button>
 </div>
 <main>
 
-<!-- ======================= HOME ======================= -->
+<!-- ======================= MAIN HOME ======================= -->
+<style>
+#vMain .bk{display:block;width:100%;text-align:left;border-radius:16px;padding:12px 18px;font-size:20px;font-weight:800;border:2.5px solid #000;margin:0 0 12px;background:#fff;color:#000}
+#vMain .bk.ok{background:#e6f6ea;border-color:#1f9d4c;color:#0f5b2c}
+#vMain .bk.w{background:#fff3c4}
+#vMain .bk.x{background:#ffe3e3;border-color:#b00000;color:#7a0000}
+#gq{font-size:22px;min-height:64px;border-width:3px;margin:0 0 16px}
+.bigs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:700px){.bigs{grid-template-columns:1fr}}
+.big{position:relative;border:0;border-radius:26px;min-height:240px;color:#fff;padding:22px 24px;display:grid;grid-template-rows:auto 1fr auto;text-align:left;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 60%,#000));box-shadow:0 10px 26px color-mix(in srgb,var(--c) 35%,transparent),0 4px 0 color-mix(in srgb,var(--c) 55%,#000)}
+.big:active{transform:scale(.98)}
+.big .ic{font-size:54px;line-height:1}
+.big .cnt{position:absolute;right:18px;top:18px;background:#fff;color:#000;border-radius:14px;padding:6px 12px;text-align:center;font-weight:800;font-size:15px;line-height:1.1}
+.big .cnt b{display:block;font-size:30px}
+.big h2{font-size:36px;margin:10px 0;line-height:1.1;align-self:end}
+.big .go{justify-self:start;background:#fff;color:#000;border-radius:14px;padding:9px 16px;font-weight:800;font-size:19px}
+.low{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;margin-top:18px}
+@media(max-width:700px){.low{grid-template-columns:1fr}}
+.recent{background:#fff;border-radius:18px;box-shadow:inset 0 0 0 2px #000;padding:12px 16px}
+.recent h3{margin:0 0 4px;font-size:22px}
+.rc{display:flex;align-items:center;gap:10px;width:100%;border:0;border-top:1px solid #ddd;background:none;padding:10px 2px;font-size:18px;text-align:left;color:#000}
+.rc:first-of-type{border-top:0}
+.rc .tm{margin-left:auto;color:#444;white-space:nowrap}
+.kt{display:inline-block;border-radius:8px;padding:3px 9px;font-size:13px;font-weight:800;color:#fff;white-space:nowrap;letter-spacing:.3px}
+.k-p{background:#0a4a8c}.k-d{background:#0f6b3a}.k-l{background:#9a3d00}
+#bSum{border:0;border-radius:18px;background:#000;color:#fff;padding:18px;text-align:center;font-size:24px;font-weight:800;min-height:120px}
+#bSum span{display:block;font-size:16px;font-weight:600;opacity:.9;margin-top:6px}
+.res{background:#fff;border-radius:16px;box-shadow:inset 0 0 0 2px #000;padding:14px 16px;margin-bottom:10px;width:100%;text-align:left;border:0;display:block;color:#000}
+.res b{font-size:20px}.res div{font-size:17px;margin-top:3px}
+.acc{border:2px solid #000;background:#fff;border-radius:10px;padding:3px 10px;font-weight:800;font-size:16px;color:#000;margin-top:6px}
+.made{text-align:center;font-size:18px;font-weight:700;color:#333;margin:30px 0 4px}
+.made span{color:#c1121f}
+</style>
+<section id="vMain">
+  <div class="sec" id="firstRun" hidden style="border-left:12px solid #1f7a3e">
+    <h4>Connect Google Drive (one time)</h4>
+    <p class="hint">Copy the <b>connection code</b> you received on WhatsApp, then tap the green button.</p>
+    <div class="row"><button class="btn" id="bPasteHome" type="button" style="background:#1f7a3e">📋&nbsp; Paste code &amp; connect</button></div>
+    <p id="frMsg" style="font-weight:700"></p>
+  </div>
+  <div class="sec" id="emptyCard" hidden style="border-left:12px solid #0a4a8c">
+    <h4>Your iPad is empty</h4>
+    <p class="hint" style="margin:0 0 6px">Bring back all your saved work from Google Drive?</p>
+    <div class="row"><button class="btn" id="bRestoreHome" type="button" style="background:#0a4a8c">⟲&nbsp; Restore from Google Drive</button><button class="btn alt" id="bEmptyNo" type="button">Not now</button></div>
+    <p id="rhMsg" style="font-weight:700"></p>
+  </div>
+  <button class="bk" id="bk" type="button"></button>
+  <input id="gq" type="search" placeholder="🔍  Search everything – name, account no. or meter no." aria-label="Search everything" autocomplete="off">
+  <div id="gres" hidden></div>
+  <div id="mainBody">
+    <div class="bigs">
+      <button class="big" type="button" data-go="home" style="--c:#0a4a8c"><span class="ic">📋</span><span class="cnt"><b id="cP">0</b>today</span><h2>Proformas</h2><span class="go">Tap to open →</span></button>
+      <button class="big" type="button" data-go="dp" style="--c:#0f6b3a"><span class="ic">📈</span><span class="cnt"><b id="cD">0</b>today</span><h2>Daily Progress</h2><span class="go">Tap to open →</span></button>
+      <button class="big" type="button" data-go="let" style="--c:#9a3d00"><span class="ic">✉️</span><span class="cnt"><b id="cL">0</b>today</span><h2>Letter</h2><span class="go">Tap to open →</span></button>
+    </div>
+    <div class="low">
+      <div class="recent"><h3>Recent</h3><div id="recent"></div></div>
+      <button id="bSum" type="button">📄&nbsp; Today's summary<span>Everything from today in one PDF – ready for WhatsApp</span></button>
+    </div>
+  </div>
+  <p class="made">Made with <span>♥</span> by Saad</p>
+</section>
+
+<!-- ======================= PROFORMAS ======================= -->
 <style>
 #vHome h2{font-size:34px;line-height:1.1;margin:4px 0 6px;letter-spacing:-.3px}
 .types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0 28px}
 @media(max-width:560px){.types{grid-template-columns:1fr}}
-.type{position:relative;overflow:hidden;display:grid;grid-template-columns:60px minmax(0,1fr);column-gap:16px;grid-template-rows:auto auto 1fr;align-content:stretch;text-align:left;color:#fff;border:0;border-radius:22px;padding:20px;min-height:170px;background:linear-gradient(140deg,var(--c),color-mix(in srgb,var(--c) 68%,#000));box-shadow:0 10px 24px color-mix(in srgb,var(--c) 35%,transparent),0 3px 0 color-mix(in srgb,var(--c) 55%,#000)}
+.type{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto;align-content:stretch;text-align:left;color:#fff;border:0;border-radius:22px;padding:20px;min-height:170px;background:linear-gradient(140deg,var(--c),color-mix(in srgb,var(--c) 68%,#000));box-shadow:0 10px 24px color-mix(in srgb,var(--c) 35%,transparent),0 3px 0 color-mix(in srgb,var(--c) 55%,#000)}
 .type:active{transform:scale(.98)}
 .type i{grid-row:1/4;width:58px;height:58px;border-radius:50%;background:#fff;color:var(--c);font:800 32px/58px -apple-system,Arial;text-align:center;font-style:normal;box-shadow:0 3px 0 rgba(0,0,0,.25)}
-.type b{font-size:26px;line-height:1.15}
+.type b{font-size:28px;line-height:1.15;align-self:start}
 .type span{font-size:17px;margin-top:4px}
 .type .go{justify-self:start;align-self:end;margin-top:12px;background:#fff;color:var(--c);font-weight:800;font-size:17px;padding:6px 14px;border-radius:30px}
 .type svg{position:absolute;right:-14px;bottom:-16px;width:130px;height:130px;color:#fff;opacity:.15;pointer-events:none}
@@ -100,15 +166,8 @@ body.z2 #vHome,body.z2 #vForm,body.z2 #vSet{zoom:1.25}
 .empty{background:#fff;border:2.5px dashed #000;border-radius:18px;padding:26px;text-align:center;font-size:19px}
 </style>
 <section id="vHome"><div class="hL">
-  <div class="sec" id="firstRun" hidden style="border-left:12px solid #1f7a3e">
-    <h4>Connect Google Drive (one time)</h4>
-    <p class="hint">Copy the <b>connection code</b> you received on WhatsApp, then tap the green button.</p>
-    <div class="row"><button class="btn" id="bPasteHome" type="button" style="background:#1f7a3e">📋&nbsp; Paste code &amp; connect</button></div>
-    <p id="frMsg" style="font-weight:700"></p>
-  </div>
   <h2>Which proforma do you want to fill?</h2>
-  <p class="hint">Tap the type of checking. Everything saves on this iPad – no internet needed.</p>
-  <div class="types" id="types"></div>
+    <div class="types" id="types"></div>
 </div><div class="hR">
   <div class="stats" id="stats"></div>
   <div class="rep">
@@ -121,7 +180,7 @@ body.z2 #vHome,body.z2 #vForm,body.z2 #vSet{zoom:1.25}
   <input id="q" type="search" placeholder="Search name, account or meter no." aria-label="Search saved proformas" autocomplete="off">
   <div class="rrow" style="margin-bottom:14px"><input id="qd" type="date" aria-label="Show one date"><button class="btn alt" id="qdAll" type="button">All dates</button></div>
   <div id="list"></div>
-</div><p class="made">Made with <span>♥</span> by Saad</p></section>
+</div></section>
 
 <!-- ======================= FORM ======================= -->
 <style>
@@ -254,8 +313,14 @@ table.pf td.c{font-weight:700}
   <div class="sec">
     <h4>Connected account</h4>
     <div class="acct" id="setAcct">✕ Disconnected</div>
-    <p class="hint" id="setInfo">Saved proformas are copied to Google Drive automatically whenever the iPad has internet and this app is open.</p>
+    <p class="hint" id="setInfo">Proformas, Daily Progress and letters are copied to Google Drive automatically whenever the iPad has internet and this app is open.</p>
     <div class="row"><button class="btn" id="bSync" type="button">☁&nbsp; Back up now</button></div>
+  </div>
+  <div class="sec">
+    <h4>Restore from Google Drive</h4>
+    <p class="hint">If this iPad was reset or is new: brings back all proformas, Daily Progress entries and letters from Google Drive. Nothing on the iPad is deleted.</p>
+    <div class="row"><button class="btn" id="bRestore" type="button" style="background:#0a4a8c">⟲&nbsp; Restore from Google Drive</button></div>
+    <p id="rsMsg" style="font-weight:700"></p>
   </div>
   <div class="sec">
     <h4 id="codeH">Connect / change Google account</h4>
@@ -266,7 +331,7 @@ table.pf td.c{font-weight:700}
   </div>
   <div class="sec">
     <h4>Extra safety: backup file</h4>
-    <p class="hint">Make one file with all saved proformas, or load one back (for example on a new iPad).</p>
+    <p class="hint">Make one file with all saved work, or load one back (for example on a new iPad).</p>
     <div class="row">
       <button class="btn alt" id="bBk" type="button">Make backup file</button>
       <button class="btn alt" id="bRs" type="button">Load backup file</button>
@@ -275,6 +340,139 @@ table.pf td.c{font-weight:700}
     <p id="bkMsg"></p>
   </div>
 </section>
+
+<!-- ======================= DAILY PROGRESS ======================= -->
+<style>
+#vDP,#vDPV,#vLet,#vLetF,#vLetV,#vHist{display:none}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+.dp-l{grid-template-columns:400px minmax(0,1fr)}
+@media(max-width:820px){.dp-l{grid-template-columns:1fr}}
+.auto{background:#eef6ff;border:2px dashed #0a4a8c;border-radius:12px;padding:10px 14px;margin-top:14px;font-size:18px}
+.ent{border:2.5px solid #000;border-radius:14px;padding:10px 14px;margin-bottom:10px}
+.ent .h{font-size:20px;font-weight:800}.ent .s{font-size:16px;margin-top:2px}
+.ent .acts .btn{min-height:44px;font-size:17px;flex:0 1 auto;padding:6px 14px}
+.r0{background:#fff}.r1{background:#dcdcdc}.r2{background:#b8b8b8}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.hd h3{margin:0;font-size:24px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.seg button{border:2.5px solid #000;background:#fff;border-radius:12px;padding:10px 18px;font-weight:800;font-size:18px;min-height:50px}
+.seg button.on{background:#000;color:#fff}
+table.bigt{border-collapse:collapse;width:100%;background:#fff;font-size:20px}
+table.bigt th{background:#111;color:#fff;text-align:left;padding:10px;border:2px solid #000}
+table.bigt td{border:2px solid #000;padding:10px;vertical-align:top}
+.dpsheet{background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.2);padding:20px 24px;border-radius:6px}
+.dpsheet h2{margin:0;font-size:28px}.dpsheet p{margin:2px 0 14px;font-size:17px}
+</style>
+<section id="vDP"><div class="two dp-l">
+  <div class="sec"><h4 id="dHead">New entry</h4>
+    <label class="fl"><span>Account No.</span><input id="dAcct" inputmode="decimal" autocomplete="off" enterkeyhint="next"></label>
+    <label class="fl" style="margin-top:12px"><span>Remarks</span><textarea id="dRmk" style="min-height:96px"></textarea></label>
+    <label class="fl" style="margin-top:12px"><span>To</span><input id="dTo" list="dl_dto" placeholder="e.g. SDO Hayatabad" autocomplete="off"></label>
+    <label class="fl" style="margin-top:12px"><span>Date &amp; Time</span><small>Filled in by itself – tap to change</small><input id="dAt" type="datetime-local"></label>
+    <div class="auto">Sr. No. <b id="dSr"></b> – added by itself</div>
+    <button class="btn" id="dSave" type="button" style="width:100%;margin-top:14px;min-height:70px;font-size:24px;background:#0f6b3a">✓&nbsp; Save entry</button>
+    <button class="btn alt" id="dCancel" type="button" style="width:100%;margin-top:10px" hidden>Cancel editing</button>
+  </div>
+  <div class="sec">
+    <div class="hd"><h3 id="dCount">Saved entries</h3><button class="btn" id="dView" type="button">📄&nbsp; View</button></div>
+    <input id="dq" type="search" placeholder="🔍 Search account number" autocomplete="off" style="margin-bottom:12px">
+    <div id="dList"></div>
+  </div>
+</div></section>
+
+<section id="vDPV">
+  <div class="pbar"><button class="btn" id="dvShare" type="button" style="background:#0f6b3a">⤴&nbsp; Share / Print</button><button class="btn alt" id="dvClose" type="button">✕&nbsp; Close</button><span class="pmsg" id="dvMsg"></span></div>
+  <div class="seg" id="dvSeg"><button data-p="d" class="on" type="button">Today</button><button data-p="w" type="button">This week</button><button data-p="m" type="button">This month</button><button data-p="a" type="button">All</button></div>
+  <div class="dpsheet"><h2 id="dvTitle"></h2><p id="dvSub"></p><div id="dvTable"></div></div>
+</section>
+
+<!-- ======================= LETTERS ======================= -->
+<style>
+.lrow{border:2.5px solid #000;border-radius:14px;padding:10px 14px;margin-bottom:10px;background:#fff}
+.lrow .top2{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:19px}
+.lrow .x{color:#b00000;border:0;background:none;font-weight:800;font-size:16px}
+.lg2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px}
+.addb{width:100%;border:2.5px dashed #000;background:#fff;border-radius:14px;padding:10px;font-weight:800;font-size:18px;margin-bottom:6px}
+.ccrow{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.ccrow b{font-size:20px;min-width:28px}
+.smp{background:#fff59d!important;border-color:#b08800!important}
+.filled{background:#e6f6ea!important;border-color:#1f9d4c!important}
+.ok2{color:#0f6b3a;font-size:15px;font-weight:700}
+#vLetF .fl{margin-top:10px}
+#vLetF textarea{min-height:90px}
+/* letter page (US Letter 8.5 x 11 in) – same look on screen and in the PDF */
+.lpage{width:215.9mm;min-height:279.4mm;margin:0 auto 20px;background:#fff;padding:14mm 20mm 14mm 22mm;box-shadow:0 2px 14px rgba(0,0,0,.2);font:11.5pt/1.35 Arial,Helvetica,sans-serif;color:#000;position:relative}
+#pdfsrc .lpage{box-shadow:none;margin:0}
+.lhd{display:flex;align-items:center;gap:6mm}
+.lhd img{width:25mm;height:26mm;object-fit:contain}
+.lhd b{font-size:15pt;text-decoration:underline;white-space:nowrap}
+.linf{display:flex;justify-content:space-between;align-items:flex-end;margin-top:6mm}
+.linf .r{text-align:center}
+.lhr{border-top:1.6pt solid #000;margin:3mm 0 4mm}
+.lno{text-align:right;line-height:1.7}
+.lto{margin-top:6mm}
+.lsub{display:grid;grid-template-columns:20mm 1fr;margin-top:9mm}
+.lsub b{text-decoration:underline;text-underline-offset:2px}
+.lopen{margin:5mm 0 4mm 20mm;white-space:pre-wrap}
+table.lt{border-collapse:collapse;width:100%;font-size:10.5pt}
+table.lt th,table.lt td{border:1pt solid #000;padding:2mm 1.5mm;text-align:center;vertical-align:middle}
+.lclose{margin-top:8mm;text-indent:24mm;line-height:1.8;white-space:pre-wrap}
+.lsig{margin:30mm 0 0 auto;width:62mm;line-height:1.5}
+.lcc{margin-top:10mm}
+.lcc ol{margin:1.5mm 0 0;padding-left:12mm}
+</style>
+<section id="vLet">
+  <button class="btn" id="lNew" type="button" style="width:100%;min-height:84px;font-size:28px;background:#9a3d00">＋&nbsp; New letter</button>
+  <div class="sec" id="lDraft" hidden style="margin-top:16px;border-left:12px solid #b08800"><h4>Unfinished letter</h4><p class="hint" id="lDraftTxt" style="margin:0"></p>
+    <div class="row"><button class="btn" id="lDraftGo" type="button">✎&nbsp; Continue</button><button class="btn red" id="lDraftDel" type="button">Throw away</button></div></div>
+  <h3 style="font-size:26px;margin:22px 0 10px" id="lCount">Saved letters</h3>
+  <input id="lq" type="search" placeholder="🔍 Search name, account no. or letter no." autocomplete="off" style="margin-bottom:12px">
+  <div id="lList"></div>
+</section>
+
+<section id="vLetF">
+  <div class="hd"><h3 id="lfHead">New letter</h3><span class="hint" style="margin:0">Yellow boxes still have the sample text</span></div>
+  <div class="two">
+    <div class="sec"><h4>1. Letter details</h4>
+      <div class="g"><label class="fl" style="margin:0"><span>No.</span><small>“/M&amp;T/PESH” is added by itself</small><input data-k="no" inputmode="decimal" autocomplete="off"></label>
+      <label class="fl" style="margin:0"><span>Dated</span><small>Pick the date</small><input data-k="date" type="date"></label></div>
+      <label class="fl"><span>To – line 1</span><input data-k="to1" list="dl_lto1" autocomplete="off"></label>
+      <label class="fl"><span>To – line 2</span><input data-k="to2" list="dl_lto2" autocomplete="off"></label>
+      <label class="fl"><span>Subject</span><small>Printed bold and underlined</small><textarea data-k="subj" list="dl_lsubj" style="min-height:80px"></textarea></label>
+      <label class="fl"><span>Opening sentence</span><small>Already written – you can change it</small><textarea data-k="open"></textarea></label>
+    </div>
+    <div class="sec"><h4>2. Table</h4>
+      <div id="lRows"></div><button class="addb" id="lAddRow" type="button">＋ Add row</button>
+      <label class="fl"><span>Closing sentence</span><small>Already written – you can change it</small><textarea data-k="close"></textarea></label>
+      <h4 style="margin-top:18px">3. Copy to</h4>
+      <div id="lCc"></div><button class="addb" id="lAddCc" type="button">＋ Add copy line</button>
+      <div class="row"><button class="btn alt" id="lPrev" type="button">👁&nbsp; Preview</button><button class="btn" id="lSave" type="button" style="background:#9a3d00">✓&nbsp; Save letter</button></div>
+      <button class="btn alt" id="lBack" type="button" style="width:100%;margin-top:12px">← Back to letters</button>
+    </div>
+  </div>
+</section>
+
+<section id="vLetV">
+  <p class="ptitle" id="lvTitle"></p>
+  <div class="pbar">
+    <button class="btn" id="lvShare" type="button" style="background:#9a3d00">⤴&nbsp; Share / Print PDF</button>
+    <button class="btn alt" id="lvDl" type="button">⬇&nbsp; Save PDF to iPad</button>
+    <button class="btn alt" id="lvEdit" type="button">✎&nbsp; Edit</button>
+    <button class="btn alt" id="lvClose" type="button">✕&nbsp; Close</button>
+    <span class="pmsg" id="lvMsg"></span>
+  </div>
+  <div id="lsheet"></div>
+</section>
+
+<!-- ======================= CONSUMER HISTORY ======================= -->
+<section id="vHist">
+  <h2 style="font-size:30px;margin:4px 0 4px" id="hTitle"></h2>
+  <p class="hint" id="hSub" style="margin:0 0 14px"></p>
+  <div id="hList"></div>
+</section>
+
+<datalist id="dl_dto"></datalist><datalist id="dl_lto1"></datalist><datalist id="dl_lto2"></datalist><datalist id="dl_lsubj"></datalist><datalist id="dl_lcc"></datalist>
 
 <!-- dialogs -->
 <style>
@@ -288,7 +486,7 @@ table.pf td.c{font-weight:700}
 #toast{display:none;position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#000;color:#fff;padding:16px 24px;border-radius:30px;font-weight:800;font-size:20px;z-index:21;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:92vw;text-align:center}
 </style>
 <div id="modal" role="dialog" aria-modal="true"><div class="box">
-  <h3>Delete this proforma?</h3>
+  <h3 id="mH">Delete this proforma?</h3>
   <p id="mTxt"></p><p id="mWarn"></p>
   <div class="row"><button class="btn alt" id="mNo" type="button">Cancel</button><button class="btn" id="mYes" type="button">🗑&nbsp; Delete</button></div>
 </div></div>
@@ -313,7 +511,7 @@ table.pf td.c{font-weight:700}
   #vHome:not([style*="none"]){display:grid!important;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
   .hR{position:sticky;top:96px;max-height:calc(100vh - 116px);overflow:auto;padding:0 4px 10px}
   #vHome h2{font-size:32px}
-  .type{min-height:190px}.type b{font-size:24px}.type span{font-size:16px}
+  .type{min-height:170px}.type b{font-size:26px}
   #vForm:not([style*="none"]){display:grid!important;grid-template-columns:250px minmax(0,1fr);gap:20px;align-items:start}
   .fside{position:sticky;top:96px}
   .banner b{font-size:23px}
@@ -345,7 +543,10 @@ const TYPES={
   simple:{n:"Simple Proforma",d:"Installed / existing meter",c:"#9a3d00",title:T20,f3:"Tariff Applicable",f6x:false,f7:"Installed/Exist Meter no.",main:"s",r10:"Removed AMR Meter",t10:"s",f13:"TOU Meter Seals",f15b:"Security Removed."},
   apms:{n:"APMS Proforma",d:"New bi-directional APMS AMR meter",c:"#5a2a8a",title:"CHECKING /TESTING OF APMS HAVING LAOD ABOVE 20KW LOAD BY (M&amp;T) PESHAWAR",f3:"T/F Location ID",f6x:false,f7:"New Bi- Directional APMS AMR Meter No.",main:"ie",r10:"Removed Scanning AMR Meter",t10:"s",f13:"AMR CTO Meter Seals",f15b:"Removed Security Slip."}
 };
-const ORDER=["bidir","repl","simple","apms"];
+TYPES.apmsf={...TYPES.apms,n:"APMS Filled",d:"APMS with ready-written remarks",c:"#8a1c4a",filled:true};
+const ORDER=["bidir","repl","simple","apms","apmsf"];
+/* remarks of "APMS Filled" – only the D.G. (HR) letter number and date are asked */
+const APMS_TXT=(no,dt)=>`The site was jointly visited by Committee Members as per D.G. (HR), PESCO Peshawar, No. ${no||"____________"} dated ${dt||"____________"}; the existing/already installed scanning meter and all allied accessories were checked/tested and found to be accurate / within the limit of accuracy. The existing scanning meter was replaced with a new APMS unit, along with all new allied accessories. AMR Bi-directional CT-Operated Meter was installed and configured with a new Jazz SIM (details are on the 1st page). After completing the replacement activity, all newly installed allied materials and the APMS/AMR bi-directional meter were checked under various loads and found to be within permissible limits. The concerned SDO is directed to execute the MRN for the proper return of all removed scanning meters, along with allied accessories, to the field store as per prevailing rules.`;
 const IE_R=["KWH","KVARH","MDI","Sum"],IE_C=["Import Total","Export Total","Import T1","Export T1","Import T2","Export T2"];
 const S_R=["KWH Reading","KVARH","MDI","Sum/Accumulation","Reset NO."],S_C=["Code","Total","Code","Peak","Code","O/Peak"];
 const CARRY=["k_a","k_b","k_c","div","mtp","sdiv","cc_c","cc_d"];               // copied into each new proforma
@@ -370,6 +571,15 @@ try{items=JSON.parse(localStorage.getItem(LK)||"{}")}catch(e){items={}}
 try{cfg=JSON.parse(localStorage.getItem(CK)||"{}")}catch(e){cfg={}}
 const saveAll=()=>{try{localStorage.setItem(LK,JSON.stringify(items));return true}catch(e){toast("⚠ iPad storage is full – could not save");return false}};
 const saveCfg=()=>{try{localStorage.setItem(CK,JSON.stringify(cfg))}catch(e){}};
+const DK="fieldoffice-daily-v1",LTK="fieldoffice-letters-v1",LDK="fieldoffice-letter-draft",DSK="fieldoffice-daily-changed";
+let daily={},letters={},dChanged=false;
+try{daily=JSON.parse(localStorage.getItem(DK)||"{}")}catch(e){daily={}}
+try{letters=JSON.parse(localStorage.getItem(LTK)||"{}")}catch(e){letters={}}
+try{dChanged=localStorage.getItem(DSK)==="1"}catch(e){}
+const saveDaily=()=>{try{localStorage.setItem(DK,JSON.stringify(daily));return true}catch(e){toast("⚠ iPad storage is full – could not save");return false}};
+const saveLetters=()=>{try{localStorage.setItem(LTK,JSON.stringify(letters));return true}catch(e){toast("⚠ iPad storage is full – could not save");return false}};
+const setDChanged=v=>{dChanged=v;try{localStorage.setItem(DSK,v?"1":"0")}catch(e){}};
+const dailyPending=()=>Object.values(daily).filter(e=>e.dirty).length||(dChanged?1:0);
 
 /* meter photos live in IndexedDB (too big for normal storage) */
 const PH={db:null,
@@ -442,10 +652,12 @@ function buildForm(t){
   </div><h4 style="margin-top:18px">15.</h4><div class="g">
     ${fld("s15a","a. Meter Security Slip Pasted.")}${fld("s15b","b. "+T.f15b)}${fld("s15c","c. MSB (Glass).")}${fld("s15d","d. MSB (Body).")}
   </div></div>`;
-  s[4]=`<div class="sec"><h4>16. Observation &amp; Recommendation / Remarks</h4>
-    ${fld("rmk","Remarks",{area:1,wide:1,hint:"Optional. Always fills the top half of the back page – empty lines stay free for writing by hand."})}</div>
+  s[4]=(T.filled?`<div class="sec"><h4>16. Remarks (already written)</h4><p class="hint">The standard APMS remarks print by themselves. Only fill in the D.G. (HR) letter number and date.</p><div class="g">
+    ${fld("dgno","D.G. (HR) letter No.")}${fld("dgdate","Dated",{type:"date"})}
+    ${fld("rmk","Extra remarks (optional)",{area:1,wide:1,hint:"Printed under the standard remarks. Leave empty if not needed."})}</div></div>`
+   :`<div class="sec"><h4>16. Observation &amp; Recommendation / Remarks</h4>
+    ${fld("rmk","Remarks",{area:1,wide:1,hint:"Optional. Always fills the top half of the back page – empty lines stay free for writing by hand."})}</div>`)+`
   <div class="sec"><h4>17. Name &amp; Designation</h4><p class="hint">Signatures stay blank for signing on paper. These names are copied into the next new proforma.</p><div class="g">
-    ${fld("k_name","Name")}
     ${fld("k_a","a. X.E.N (O) PESCO (Convener)")}${fld("k_b","b. Dy. Manager (Member)")}${fld("k_c","c. S.D.O (O) PESCO (Member)")}${fld("k_d","d. Consumer / Authorized Representative")}
     ${fld("div","Division")}${fld("mtp","M&T Peshawar")}${fld("sdiv","S/Div.")}
   </div></div>
@@ -498,7 +710,7 @@ function openForm(r,n){
     catch(err){toast("Could not use that photo")}};
   $("phDel").onclick=async()=>{ensureDraft();await PH.del(cur.id);cur.photo=false;cur.updated=Date.now();$("fState").textContent="Draft – not saved yet";saveAll();showPhoto()};
   showPhoto();
-  $("fType").textContent=(ORDER.indexOf(r.type)+1)+". "+TYPES[r.type].n;
+  $("fType").textContent=TYPES[r.type].n;
   $("fState").textContent=r.saved?"Saved: "+r.title+" – changes will be saved as a new copy":(r.from?"Draft copy of "+r.from:"Draft – not saved yet");
   show("form");showStep(n||0);
 }
@@ -525,7 +737,7 @@ function render(r){
     IE_R.map((rw,i)=>`<tr><td class="c">${rw}</td>${IE_C.map((c,j)=>`<td class="c">${4+i*6+j}</td><td>${V(`${p}_${i}_${j}`)}</td>`).join("")}</tr>`).join("")+
     `<tr><td class="c">Reset</td><td class="c">28</td><td colspan="11" style="text-align:left;padding-left:2mm">${V(p+"_rs")}</td></tr></table>`;
   const st=p=>`<table class="pf"><colgroup><col style="width:24%"><col span="6" style="width:12.66%"></colgroup><tr><th style="text-align:left;padding-left:1.5mm">Particulars</th>${S_C.map(c=>`<th>${c}</th>`).join("")}</tr>`+
-    S_R.map((rw,i)=>`<tr><td class="l">${rw}</td>${S_C.map((c,j)=>`<td>${V(`${p}_${i}_${j}`)}</td>`).join("")}</tr>`).join("")+`</table>`;
+    S_R.map((rw,i)=>`<tr><td class="l">${rw}</td>${S_C.map((c,j)=>`<td>${c==="Code"&&!V(`${p}_${i}_${j}`)?"–":V(`${p}_${i}_${j}`)}</td>`).join("")}</tr>`).join("")+`</table>`;
   const mi=p=>`<div class="mi">(i). Meter No.<span class="f">${V(p+"_no")}</span>(ii). Make<span class="f">${V(p+"_mk")}</span>(iii). Amps<span class="f">${V(p+"_am")}</span></div>`;
   const tbl=(k,p)=>k==="ie"?ie(p):st(p);
   const row7=r.type==="simple"
@@ -556,9 +768,8 @@ function render(r){
   const u=(html,w)=>`<span class="u" style="${w?"width:"+w:""}">${html}</span>`;
   const back=`<div class="page back">
   <div class="sub" style="margin:0 0 1mm">16. Observation &amp; Recommendation / Remarks.</div>
-  <div class="rl">${"<i></i>".repeat(16)}<div>${V("rmk")}</div></div>
+  <div class="rl">${"<i></i>".repeat(16)}<div>${T.filled?esc(APMS_TXT((r.v.dgno||"").trim(),dmy(r.v.dgdate)))+(V("rmk")?"\n"+V("rmk"):""):V("rmk")}</div></div>
   <div class="sub" style="margin-top:8mm">17. Name &amp; Designation</div>
-  <div class="brow" style="margin-top:4mm"><span>Name: ${u(V("k_name"),"90mm")}</span><span>Signature: ${u("","42mm")}</span></div>
   <div class="nd"><div>
     <div class="l">a.&nbsp; X.E.N (O) PESCO (Convener).${u(V("k_a"))}</div>
     <div class="l">b.&nbsp; Dy. Manager (Member).${u(V("k_b"))}</div>
@@ -598,7 +809,7 @@ function makePdf(r){                       // one A4 PDF at a time
 
 /* ============================ home ============================ */
 const ART='<svg viewBox="0 0 120 120" aria-hidden="true"><rect x="18" y="10" width="84" height="100" rx="14" fill="none" stroke="currentColor" stroke-width="6"/><rect x="32" y="26" width="56" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="5"/><path d="M40 39h8M54 39h8M68 39h8" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="80" r="15" fill="none" stroke="currentColor" stroke-width="5"/><path d="M60 80l9-8" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>';
-$("types").innerHTML=ORDER.map((k,i)=>{const T=TYPES[k];return `<button class="type" type="button" data-t="${k}" style="--c:${T.c}"><i>${i+1}</i><b>${T.n}</b><span>${T.d}</span><span class="go">Tap to start →</span>${ART}</button>`}).join("");
+$("types").innerHTML=ORDER.map(k=>{const T=TYPES[k];return `<button class="type" type="button" data-t="${k}" style="--c:${T.c}"><b>${T.n}</b><span class="go">Tap to start →</span></button>`}).join("");
 $("types").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;
   const t=b.dataset.t,last=Object.values(items).filter(r=>r.saved).sort((a,b)=>b.savedAt-a.savedAt)[0];
   const v={cdate:today(),dated:today()};if(last)CARRY.forEach(k=>{if(last.v[k])v[k]=last.v[k]});
@@ -619,10 +830,10 @@ function drawList(){
       <div class="n">📄 ${esc(r.saved?r.title:TYPES[r.type].n+" (draft)")}</div>
       <div class="m">${esc(r.v.name||"–")}</div>
       <div class="tags"><span class="tag t">${esc(TYPES[r.type].n)}</span>${st}${r.photo?`<span class="tag">📷 Photo</span>`:""}</div>
-      <div class="m">Acc ${esc(r.v.acct||"–")} · Meter ${esc(r.v.mno||"–")}</div>
+      <div class="m">${r.v.acct?accBtn(r.v.acct):"Acc –"} · Meter ${esc(r.v.mno||"–")}</div>
       <div class="acts">${r.saved?`<button class="btn" data-p="${esc(r.id)}" type="button">📄 Open PDF</button>`:`<button class="btn" data-o="${esc(r.id)}" type="button">✎ Continue</button>`}
       <button class="btn red" data-x="${esc(r.id)}" type="button">🗑 Delete</button></div></div>`}).join("")
-    :`<div class="empty">${q||qd?"No proforma matches that search or date.":"No saved proformas yet.<br>Tap one of the four types to start."}</div>`;
+    :`<div class="empty">${q||qd?"No proforma matches that search or date.":"No saved proformas yet.<br>Tap one of the five types to start."}</div>`;
 }
 $("list").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.o)openForm(items[d.o],0);if(d.p){cur=items[d.p];show("prev")}if(d.x)askDel(d.x)};
@@ -661,13 +872,16 @@ $("bRep").onclick=async()=>{
 };
 
 /* ============================ delete (iPad only) ============================ */
-let delId=null;
-function askDel(id){const r=items[id];delId=id;
-  $("mTxt").textContent=r.saved?r.title:TYPES[r.type].n+" (draft, not saved)";
-  $("mWarn").textContent=!r.saved?"This draft was never saved.":r.dirty?"⚠ This one is NOT in Google Drive yet. If you delete it now it is gone for good.":"It stays in Google Drive as a backup. This only removes it from the iPad.";
-  $("modal").style.display="flex"}
-$("mNo").onclick=()=>$("modal").style.display="none";
-$("mYes").onclick=()=>{PH.del(delId);delete items[delId];saveAll();$("modal").style.display="none";if(cur&&cur.id===delId)cur=null;toast("Deleted from the iPad");drawList()};
+let onYes=null,onNo=null;
+function ask(o){$("mH").textContent=o.h;$("mH").style.color=o.red===false?"#000":"#b00000";$("mTxt").textContent=o.t||"";$("mWarn").textContent=o.w||"";
+  $("mYes").innerHTML=o.yes||"🗑&nbsp; Delete";$("mYes").style.background=o.red===false?"#000":"#b00000";$("mNo").innerHTML=o.no||"Cancel";
+  onYes=o.ok;onNo=o.cancel||null;$("modal").style.display="flex"}
+$("mNo").onclick=()=>{$("modal").style.display="none";onNo&&onNo()};
+$("mYes").onclick=()=>{$("modal").style.display="none";onYes&&onYes()};
+function askDel(id){const r=items[id];
+  ask({h:"Delete this proforma?",t:r.saved?r.title:TYPES[r.type].n+" (draft, not saved)",
+    w:!r.saved?"This draft was never saved.":r.dirty?"⚠ This one is NOT in Google Drive yet. If you delete it now it is gone for good.":"It stays in Google Drive as a backup. This only removes it from the iPad.",
+    ok:()=>{PH.del(id);delete items[id];saveAll();if(cur&&cur.id===id)cur=null;toast("Deleted from the iPad");drawList();cloud()}})}
 
 /* ============================ A4 view: share / save / edit ============================ */
 function fit(){const w=$("sheets").clientWidth,z=Math.min(1,w/794);document.querySelectorAll("#sheets .page").forEach(p=>p.style.zoom=z)}
@@ -691,20 +905,27 @@ $("bDl").onclick=async()=>{
 $("bEdit").onclick=()=>openForm(cur,0);
 
 /* ============================ views ============================ */
+const VIEWS={main:"vMain",home:"vHome",form:"vForm",prev:"vPrev",set:"vSet",dp:"vDP",dpv:"vDPV",let:"vLet",letf:"vLetF",letv:"vLetV",hist:"vHist"};
+const TTL={main:"M&T Field Office",home:"Proformas",set:"Google Drive backup",dp:"Daily Progress",dpv:"Daily Progress – View",let:"Letters",letf:"Letter",letv:"Letter",hist:"Consumer history"};
 function show(to){
   if((to==="form"||to==="prev")&&!cur)to="home";
   if(view==="form"&&to!=="form"){clearTimeout(timer);saveAll()}
   view=to;
-  ["vHome","vForm","vPrev","vSet"].forEach(v=>$(v).style.display="none");
-  $({home:"vHome",form:"vForm",prev:"vPrev",set:"vSet"}[to]).style.display="block";
-  $("bHome").style.display=to==="home"?"none":"";
-  $("ttl").textContent=to==="home"?"Checking Proformas":to==="set"?"Google Drive backup":TYPES[cur.type].n;
+  Object.values(VIEWS).forEach(v=>$(v).style.display="none");
+  $(VIEWS[to]).style.display="block";
+  $("bHome").style.display=to==="main"?"none":"";
+  $("ttl").textContent=TTL[to]||TYPES[cur.type].n;
+  applyZ();
+  if(to==="main"){cur=null;drawMain()}
   if(to==="home"){cur=null;drawList()}
+  if(to==="dp")openDP();
+  if(to==="dpv")drawDPV();
+  if(to==="let")drawLetters();
   if(to==="prev"){document.body.style.setProperty("--tc",TYPES[cur.type].c);$("pTitle").textContent=cur.title||"Draft";$("sheets").innerHTML=render(cur);$("pmsg").textContent="";fit()}
   if(to==="set")drawSet();
   scrollTo(0,0);
 }
-$("bHome").onclick=()=>show("home");
+$("bHome").onclick=()=>show("main");
 
 /* ============================ Google Drive backup ============================ */
 let syncing=false,syncT=null;
@@ -714,13 +935,14 @@ function pend(n){
   p.hidden=false;p.className=n?"w":"ok";
   p.textContent=n?`⚠ ${n} not backed up yet – ${navigator.onLine?(cfg.url?"backing up now…":"connect Google Drive"):"open the app when you have internet"}`:"✓ All saved proformas are in Google Drive";
 }
+let paused=false;
 function cloud(){
-  const c=$("cloud"),n=Object.values(items).filter(r=>r.saved&&r.dirty).length;
+  const n=Object.values(items).filter(r=>r.saved&&r.dirty).length;
   pend(n);
-  c.className="";
-  if(!cfg.url){c.textContent="✕ Disconnected";return}
-  if(n){c.classList.add("wait");c.textContent=navigator.onLine?`☁ Backing up ${n}…`:`☁ ${n} waiting for internet`;return}
-  c.classList.add("ok");c.textContent="✓ Connected";
+  const all=n+dailyPending()+Object.values(letters).filter(l=>l.dirty).length,c=$("bk");
+  if(!cfg.url){c.className="bk x";c.textContent="✕ Google Drive is not connected – tap here to connect";return}
+  if(all){c.className="bk w";c.textContent=!navigator.onLine?`⚠ ${all} item${all>1?"s":""} waiting for internet`:paused?`⚠ ${all} waiting – backup will try again`:`☁ Backing up ${all} item${all>1?"s":""}…`;return}
+  c.className="bk ok";c.textContent="✓ Everything is in Google Drive";
 }
 async function post(body){
   const res=await fetch(cfg.url,{method:"POST",body:JSON.stringify({key:cfg.key,...body})});
@@ -743,7 +965,20 @@ async function sync(){
       if(items[r.id]){items[r.id].dirty=false;items[r.id].synced=Date.now();saveAll()}
       cloud();if(view==="home")drawList();
     }
-  }catch(e){$("cloud").className="wait";$("cloud").textContent="☁ Backup paused – will retry"}
+    if(dailyPending()){
+      const snap=JSON.stringify(daily);
+      await post({kind:"daily",json:snap,csv:dailyCsv()});
+      Object.values(daily).forEach(e=>e.dirty=false);saveDaily();setDChanged(false);cloud();
+    }
+    for(const L of Object.values(letters)){
+      if(!L.dirty)continue;
+      const pdf=await makeLetterPdf(L);
+      await post({kind:"letter",id:L.id,month:monthOf(L.date),name:L.file,old:L.old||[],record:{...L,dirty:false,old:[]},pdf:await b64(pdf)});
+      if(letters[L.id]){letters[L.id].dirty=false;letters[L.id].old=[];saveLetters()}
+      cloud();if(view==="let")drawLetters();
+    }
+    paused=false;
+  }catch(e){paused=true}
   syncing=false;cloud();
 }
 addEventListener("online",()=>queueSync(1500));
@@ -751,7 +986,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)queueSync(
 setInterval(()=>queueSync(0),60000);
 
 /* settings */
-$("cloud").onclick=()=>show("set");
+$("bk").onclick=()=>show("set");
 function drawSet(){
   $("setAcct").textContent=cfg.url?"✓ Connected":"✕ Disconnected";
   $("codeH").textContent=cfg.url?"Change Google account":"Connect Google account";
@@ -771,9 +1006,10 @@ async function connectWith(text,m){
   const old=cfg;cfg={url:c.u,key:c.k};
   try{const j=await post({ping:1});cfg.email=j.email||"";saveCfg();
     Object.values(items).forEach(r=>{if(r.saved)r.dirty=true});saveAll();     // copy everything to the (new) account
+    Object.values(daily).forEach(e=>e.dirty=true);saveDaily();Object.values(letters).forEach(l=>l.dirty=true);saveLetters();
     $("code").value="";if(view==="set")drawSet();m.textContent="✓ Connected. Saved proformas are being copied now.";queueSync(500)}
   catch(e){cfg=old;m.textContent="✗ Could not connect. Check the code and the internet, then try again."}
-  cloud();$("firstRun").hidden=!!cfg.url;
+  cloud();$("firstRun").hidden=!!cfg.url;if(view==="main")drawMain();
 }
 $("bConnect").onclick=()=>connectWith($("code").value,$("setMsg"));
 async function clip(){try{return await navigator.clipboard.readText()}catch(e){return null}}
@@ -784,29 +1020,448 @@ $("bSync").onclick=()=>{if(!cfg.url){$("setMsg").textContent="Connect a Google a
 
 /* backup file */
 $("bBk").onclick=async()=>{
-  const saved=Object.fromEntries(Object.entries(items).filter(([k,r])=>r.saved)),n=Object.keys(saved).length,m=$("bkMsg");
+  const saved=Object.fromEntries(Object.entries(items).filter(([k,r])=>r.saved)),n=Object.keys(saved).length+Object.keys(daily).length+Object.keys(letters).length,m=$("bkMsg");
   if(!n){m.textContent="Nothing saved yet.";return}
-  const name="Proformas backup "+dmy(today())+".json",blob=new Blob([JSON.stringify({app:"checking-proformas",v:1,items:saved})],{type:"application/json"});
+  const name="Field Office backup "+dmy(today())+".json",blob=new Blob([JSON.stringify({app:"checking-proformas",v:2,items:saved,daily,letters})],{type:"application/json"});
   const file=new File([blob],name,{type:"application/json"});
-  try{if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:name});else saveFile(blob,name);m.textContent=`Backup file with ${n} proformas made.`}
+  try{if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:name});else saveFile(blob,name);m.textContent=`Backup file with ${n} saved items made.`}
   catch(e){m.textContent=e&&e.name==="AbortError"?"":"Could not make the backup file."}
 };
 $("bRs").onclick=()=>$("rsf").click();
 $("rsf").onchange=async()=>{
   const f=$("rsf").files[0],m=$("bkMsg");if(!f)return;
-  try{const d=JSON.parse(await f.text()),its=d.items||{};let a=0;
-    for(const id in its){const r=its[id];if(!r||!r.v||!TYPES[r.type]||items[id])continue;items[id]=r;a++}
-    saveAll();m.textContent=`Loaded ${a} proformas. Nothing was deleted.`}
+  try{const d=JSON.parse(await f.text());const a=mergeIn(Object.values(d.items||{}),d.daily||null,Object.values(d.letters||{}),false);
+    m.textContent=`Loaded ${a} items. Nothing was deleted.`}
   catch(e){m.textContent="That file is not a proforma backup."}
   $("rsf").value="";
 };
 
+/* ============================ shared helpers ============================ */
+const digits=s=>String(s??"").replace(/\D/g,"");
+const sameAcct=(a,b)=>{const x=digits(a),y=digits(b);if(x.length>=4)return x===y;const s1=String(a??"").trim().toLowerCase();return!!s1&&s1===String(b??"").trim().toLowerCase()};
+const accBtn=a=>`<button class="acc" type="button" data-h="${esc(a)}">Acc ${esc(a)} ›</button>`;
+const hm=t=>{const d=new Date(t);return`${p2(d.getHours())}:${p2(d.getMinutes())}`};
+const dmyT=t=>{const d=new Date(t);return`${p2(d.getDate())}-${p2(d.getMonth()+1)}-${d.getFullYear()}`};
+const sameDay=t=>dmyT(t)===dmyT(Date.now());
+const monthOf=ymd=>{const d=ymd?new Date(ymd+"T12:00"):new Date();return`${d.getFullYear()}-${p2(d.getMonth()+1)} ${d.toLocaleString("en-GB",{month:"long"})}`};
+const startOf=p=>{const n=new Date(),t0=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime();
+  return p==="d"?t0:p==="w"?t0-((n.getDay()+6)%7)*864e5:p==="m"?new Date(n.getFullYear(),n.getMonth(),1).getTime():0};
+const pdfTxt=s=>String(s??"").replace(/[–—]/g,"-").replace(/[‘’]/g,"'").replace(/[“”]/g,'"');
+async function sharePdf(blob,name){const file=new File([blob],name,{type:"application/pdf"});
+  if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:name});else saveFile(blob,name)}
+function showTick(name){const t=$("tick");$("tickName").textContent=name;t.classList.remove("on");void t.offsetWidth;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),1900)}
+/* a table in a PDF: black heading row, text wraps inside each box, continues on a new page */
+function pdfTable(pdf,cols,rows,y,o={}){
+  const fs=o.fs||10,lh=fs*0.3528*1.2,x0=o.x||14,bottom=pdf.internal.pageSize.getHeight()-(o.mb||12);
+  pdf.setLineHeightFactor(1.2);
+  const draw=(cells,head,fill)=>{
+    pdf.setFont("helvetica",head?"bold":"normal");pdf.setFontSize(fs);
+    const lines=cells.map((c,i)=>pdf.splitTextToSize(pdfTxt(c),cols[i][1]-3));
+    const h=Math.max(1,...lines.map(l=>l.length))*lh+3.2;
+    if(y+h>bottom){pdf.addPage();y=o.top||14;if(!head)drawHead()}
+    let x=x0;
+    lines.forEach((l,i)=>{const w=cols[i][1];
+      if(head){pdf.setFillColor(17,17,17);pdf.rect(x,y,w,h,"F")}else if(fill!=null){pdf.setFillColor(fill,fill,fill);pdf.rect(x,y,w,h,"F")}
+      pdf.setDrawColor(0);pdf.setLineWidth(o.lw||0.3);pdf.rect(x,y,w,h);
+      pdf.setTextColor(head?255:0);pdf.text(l,x+1.5,y+1.6+fs*0.3528*0.82);x+=w});
+    pdf.setTextColor(0);y+=h};
+  const drawHead=()=>draw(cols.map(c=>c[0]),true);
+  drawHead();rows.forEach((r,i)=>draw(r,false,o.shade?[255,220,184][i%3]:null));
+  return y;
+}
+
+/* ============================ main home ============================ */
+let emptyNo=false;
+function todayTxt(){$("todayTxt").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
+function describe(k,id){
+  if(k==="p"){const r=items[id]||{v:{}};return{tag:`<span class="kt k-p">PROFORMA</span>`,title:r.title||"Proforma",sub:r.v.name||"–",acct:r.v.acct}}
+  if(k==="d"){const e=daily[id]||{};return{tag:`<span class="kt k-d">DAILY</span>`,title:`Sr. ${e.sr} · ${e.acct||"–"}`,sub:[e.rmk,e.to?"To: "+e.to:""].filter(Boolean).join(" · ")||"–",acct:e.acct}}
+  const l=letters[id]||{rows:[]};return{tag:`<span class="kt k-l">LETTER</span>`,title:`No. ${l.no||"–"} · ${dmy(l.date)}`,sub:"To: "+(l.to1||"–"),acct:(l.rows[0]||{}).acct};
+}
+function openItem(k,id){
+  if(k==="p"&&items[id]){cur=items[id];show("prev")}
+  if(k==="d"&&daily[id])editDP(id);
+  if(k==="l"&&letters[id])openLetterView(id);
+}
+function drawMain(){
+  todayTxt();cloud();
+  const t0=startOf("d");
+  $("cP").textContent=Object.values(items).filter(r=>r.saved&&r.savedAt>=t0).length;
+  $("cD").textContent=Object.values(daily).filter(e=>e.at>=t0).length;
+  $("cL").textContent=Object.values(letters).filter(l=>(l.savedAt||0)>=t0).length;
+  const rec=[...Object.values(items).filter(r=>r.saved).map(r=>({k:"p",t:r.savedAt,id:r.id})),
+    ...Object.values(daily).map(e=>({k:"d",t:e.updated||e.created,id:e.id})),
+    ...Object.values(letters).map(l=>({k:"l",t:l.updated||l.savedAt,id:l.id}))].sort((a,b)=>b.t-a.t).slice(0,3);
+  $("recent").innerHTML=rec.length?rec.map(x=>{const o=describe(x.k,x.id);
+    return `<button class="rc" type="button" data-k="${x.k}" data-id="${esc(x.id)}">${o.tag}<b>${esc(o.title)}</b><span>· ${esc(o.sub)}</span><span class="tm">${sameDay(x.t)?hm(x.t):dmyT(x.t)}</span></button>`}).join("")
+    :`<p class="hint">Nothing saved yet.</p>`;
+  const empty=!Object.keys(items).length&&!Object.keys(daily).length&&!Object.keys(letters).length;
+  $("emptyCard").hidden=!(cfg.url&&empty&&!emptyNo);
+  runSearch();
+}
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>show(b.dataset.go));
+["recent","gres","hList"].forEach(i=>$(i).addEventListener("click",e=>{const b=e.target.closest("[data-k][data-id]");if(b)openItem(b.dataset.k,b.dataset.id)}));
+document.addEventListener("click",e=>{const b=e.target.closest("[data-h]");if(!b)return;e.stopPropagation();e.preventDefault();openHist(b.dataset.h)},true);
+
+/* search everything */
+function searchAll(q){
+  const ql=q.toLowerCase(),qd=digits(q),hit=t=>{t=String(t??"");return t.toLowerCase().includes(ql)||(qd.length>=3&&digits(t).includes(qd))};
+  const out=[];
+  Object.values(items).filter(r=>r.saved).forEach(r=>{if([r.title,r.v.name,r.v.acct,r.v.mno,r.v.simno,r.v.r_no,r.v.b_no].some(hit))out.push({k:"p",id:r.id,t:r.savedAt})});
+  Object.values(daily).forEach(e=>{if([e.acct,e.rmk,e.to].some(hit))out.push({k:"d",id:e.id,t:e.at})});
+  Object.values(letters).forEach(l=>{if([l.no,l.to1,l.to2,l.subj,...(l.rows||[]).flatMap(r=>[r.acct,r.name,r.rmk])].some(hit))out.push({k:"l",id:l.id,t:l.updated||l.savedAt})});
+  return out.sort((a,b)=>b.t-a.t);
+}
+const resCard=x=>{const o=describe(x.k,x.id);return `<div class="res" role="button" tabindex="0" data-k="${x.k}" data-id="${esc(x.id)}">${o.tag} <b>${esc(o.title)}</b><div>${esc(o.sub)}</div>${o.acct?accBtn(o.acct):""}</div>`};
+function runSearch(){
+  const q=$("gq").value.trim();$("gres").hidden=!q;$("mainBody").hidden=!!q;if(!q)return;
+  const r=searchAll(q);
+  $("gres").innerHTML=`<h3 style="font-size:22px;margin:0 0 10px">${r.length} result${r.length===1?"":"s"}</h3>`+(r.length?r.slice(0,80).map(resCard).join(""):`<div class="empty">Nothing found. Try an account number, a name or a meter number.</div>`);
+}
+$("gq").oninput=runSearch;
+
+/* today's summary: one PDF with everything from today */
+$("bSum").onclick=async()=>{
+  const t0=startOf("d"),P=Object.values(items).filter(r=>r.saved&&r.savedAt>=t0).sort((a,b)=>a.savedAt-b.savedAt),
+    D=Object.values(daily).filter(e=>e.at>=t0).sort((a,b)=>a.at-b.at),L=Object.values(letters).filter(l=>(l.savedAt||0)>=t0).sort((a,b)=>a.savedAt-b.savedAt);
+  if(!P.length&&!D.length&&!L.length){toast("Nothing saved today yet");return}
+  try{
+    const pdf=new jspdf.jsPDF({unit:"mm",format:"a4"}),d=dmyT(Date.now());
+    pdf.setFont("helvetica","bold");pdf.setFontSize(18);pdf.text("Today's summary - "+d,14,18);
+    pdf.setFont("helvetica","normal");pdf.setFontSize(12);pdf.text("Hamid Ali  |  PESCO M&T Peshawar",14,25);
+    let y=33;const sec=t=>{if(y>255){pdf.addPage();y=16}pdf.setFont("helvetica","bold");pdf.setFontSize(14);pdf.text(t,14,y);y+=3};
+    sec(`Proformas (${P.length})`);
+    y=P.length?pdfTable(pdf,[["#",9],["Time",15],["Type",38],["Consumer",58],["Account No.",32],["Meter No.",30]],P.map((r,i)=>[i+1,hm(r.savedAt),TYPES[r.type].n,r.v.name||"-",r.v.acct||"-",r.v.mno||"-"]),y,{fs:10.5})+9:y+8;
+    sec(`Daily Progress (${D.length})`);
+    y=D.length?pdfTable(pdf,[["Sr.",12],["Account No.",34],["Remarks",70],["To",46],["Time",20]],D.map(e=>[e.sr,e.acct||"",e.rmk||"",e.to||"",hm(e.at)]),y,{fs:10.5})+9:y+8;
+    sec(`Letters (${L.length})`);
+    if(L.length)pdfTable(pdf,[["No.",26],["Date",26],["To",56],["Subject",74]],L.map(l=>[l.no||"-",dmy(l.date),[l.to1,l.to2].filter(Boolean).join(", "),l.subj||""]),y,{fs:10.5});
+    await sharePdf(pdf.output("blob"),"Today's summary "+d+".pdf");
+  }catch(e){if(!(e&&e.name==="AbortError"))toast("Could not make the summary PDF")}
+};
+
+/* ============================ daily progress ============================ */
+let dEdit=null,dAtTouched=false;
+const loc=t=>{const d=new Date(t);return`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`};
+const nextSr=()=>Object.values(daily).reduce((m,e)=>Math.max(m,e.sr||0),0)+1;
+function fillDL(){$("dl_dto").innerHTML=[...new Set(Object.values(daily).map(e=>(e.to||"").trim()).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join("")}
+function resetDP(){
+  dEdit=null;dAtTouched=false;["dAcct","dRmk","dTo"].forEach(i=>$(i).value="");$("dAt").value=loc(Date.now());
+  $("dSr").textContent=nextSr();$("dHead").textContent="New entry";$("dCancel").hidden=true;$("dSave").innerHTML="✓&nbsp; Save entry";fillDL();
+}
+function openDP(){
+  if(!dEdit&&!$("dAcct").value&&!$("dRmk").value&&!$("dTo").value)resetDP();
+  else if(!dAtTouched)$("dAt").value=loc(Date.now());
+  if(!dEdit)$("dSr").textContent=nextSr();
+  drawDP();
+}
+function editDP(id){
+  const e=daily[id];if(!e)return;
+  show("dp");dEdit=id;dAtTouched=true;
+  $("dAcct").value=e.acct||"";$("dRmk").value=e.rmk||"";$("dTo").value=e.to||"";$("dAt").value=loc(e.at);
+  $("dSr").textContent=e.sr;$("dHead").textContent="Edit entry "+e.sr;$("dCancel").hidden=false;$("dSave").innerHTML="✓&nbsp; Save changes";
+  scrollTo(0,0);
+}
+$("dAt").addEventListener("input",()=>dAtTouched=true);
+$("dCancel").onclick=()=>resetDP();
+$("dSave").onclick=()=>{
+  const v={acct:$("dAcct").value.trim(),rmk:$("dRmk").value.trim(),to:$("dTo").value.trim()};
+  let at=dAtTouched&&$("dAt").value?new Date($("dAt").value).getTime():Date.now();if(!isFinite(at))at=Date.now();
+  let sr;
+  if(dEdit&&daily[dEdit]){Object.assign(daily[dEdit],v,{at,dirty:true,updated:Date.now()});sr=daily[dEdit].sr}
+  else{const id=newId();sr=nextSr();daily[id]={id,sr,...v,at,created:Date.now(),updated:Date.now(),dirty:true}}
+  if(saveDaily()){showTick("Entry "+sr+" saved");resetDP();drawDP();queueSync(1500)}
+};
+function drawDP(){
+  const q=$("dq").value.trim(),qd=digits(q),ql=q.toLowerCase();
+  const all=Object.values(daily).sort((a,b)=>b.sr-a.sr);
+  const arr=all.filter(e=>!q||(qd.length&&digits(e.acct).includes(qd))||String(e.acct||"").toLowerCase().includes(ql));
+  $("dCount").textContent=`Saved entries (${all.length})`;
+  $("dList").innerHTML=arr.length?arr.map((e,i)=>`<div class="ent r${i%3}">
+    <div class="h">${e.sr} · ${esc(e.acct||"–")}${e.rmk?` <span style="font-weight:600">· ${esc(e.rmk)}</span>`:""}</div>
+    <div class="s">${e.to?"To: "+esc(e.to)+" · ":""}${dmyT(e.at)} ${hm(e.at)}${e.dirty?" · <b>waiting to back up</b>":""}</div>
+    <div class="acts">${e.acct?accBtn(e.acct):""}<button class="btn alt" data-de="${esc(e.id)}" type="button">✎ Edit</button><button class="btn red" data-dx="${esc(e.id)}" type="button">🗑 Delete</button></div></div>`).join("")
+    :`<div class="empty">${q?"No entry matches that account number.":"No entries yet.<br>Fill in the form and tap “Save entry”."}</div>`;
+}
+$("dq").oninput=drawDP;
+$("dList").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.de)editDP(b.dataset.de);
+  if(b.dataset.dx){const x=daily[b.dataset.dx];
+    ask({h:"Delete this entry?",t:`Sr. ${x.sr} · ${x.acct||"–"}`,w:"It is removed from the iPad and from the Google Drive list.",
+      ok:()=>{delete daily[x.id];if(dEdit===x.id)resetDP();saveDaily();setDChanged(true);drawDP();queueSync(1500)}})}};
+function dailyCsv(){
+  const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  return "\ufeff"+[["Sr. No.","Account No.","Remarks","To","Date","Time"],...Object.values(daily).sort((a,b)=>a.sr-b.sr).map(e=>[e.sr,e.acct,e.rmk,e.to,dmyT(e.at),hm(e.at)])].map(r=>r.map(q).join(",")).join("\r\n");
+}
+
+/* daily progress view: big table, Today / This week / This month / All */
+let dvP="d";
+const PL={d:"today",w:"this week",m:"this month",a:"all"};
+$("dView").onclick=()=>show("dpv");
+$("dvClose").onclick=()=>show("dp");
+$("dvSeg").onclick=e=>{const b=e.target.closest("[data-p]");if(!b)return;dvP=b.dataset.p;drawDPV()};
+const dvRows=()=>{const t0=startOf(dvP);return Object.values(daily).filter(e=>dvP==="a"||e.at>=t0).sort((a,b)=>a.at-b.at||a.sr-b.sr)};
+const dvTitle=()=>dvP==="d"?"Daily Progress – "+dmyT(Date.now()):dvP==="w"?"Daily Progress – week from "+dmyT(startOf("w"))
+  :dvP==="m"?"Daily Progress – "+new Date().toLocaleString("en-GB",{month:"long",year:"numeric"}):"Daily Progress – all entries";
+function drawDPV(){
+  document.querySelectorAll("#dvSeg button").forEach(b=>b.classList.toggle("on",b.dataset.p===dvP));
+  const r=dvRows();$("dvTitle").textContent=dvTitle();$("dvSub").textContent=`Hamid Ali | PESCO M&T Peshawar | ${r.length} entr${r.length===1?"y":"ies"}`;$("dvMsg").textContent="";
+  $("dvTable").innerHTML=r.length?`<table class="bigt"><tr><th style="width:60px">Sr.</th><th style="width:20%">Account No.</th><th>Remarks</th><th style="width:22%">To</th><th style="width:130px">Date &amp; Time</th></tr>`+
+    r.map((e,i)=>`<tr class="r${i%3}"><td>${e.sr}</td><td>${esc(e.acct)}</td><td>${esc(e.rmk)}</td><td>${esc(e.to)}</td><td>${dmyT(e.at)}<br>${hm(e.at)}</td></tr>`).join("")+`</table>`
+    :`<div class="empty">No entries for ${PL[dvP]}.</div>`;
+}
+$("dvShare").onclick=async()=>{
+  const r=dvRows();if(!r.length){$("dvMsg").textContent="No entries for "+PL[dvP]+".";return}
+  try{
+    const pdf=new jspdf.jsPDF({unit:"mm",format:"a4",orientation:"landscape"});
+    pdf.setFont("helvetica","bold");pdf.setFontSize(22);pdf.text(pdfTxt(dvTitle()),12,16);
+    pdf.setFont("helvetica","normal");pdf.setFontSize(13);pdf.text(`Hamid Ali  |  PESCO M&T Peshawar  |  ${r.length} entr${r.length===1?"y":"ies"}`,12,23.5);
+    pdfTable(pdf,[["Sr.",16],["Account No.",50],["Remarks",95],["To",66],["Date & Time",46]],r.map(e=>[e.sr,e.acct||"",e.rmk||"",e.to||"",dmyT(e.at)+"\n"+hm(e.at)]),29,{fs:15,lw:0.5,shade:true,x:12,top:12});
+    await sharePdf(pdf.output("blob"),pdfTxt(dvTitle())+".pdf");
+  }catch(e){$("dvMsg").textContent=e&&e.name==="AbortError"?"":"Could not make the PDF."}
+};
+
+/* ============================ letters ============================ */
+const LS={no:"59321",to1:"SDO (Op) Umarzai Sub-Division",to2:"PESCO Charsadda.",subj:"ARRANGEMENT OF NEW AMR METER FOR REPLACEMENT AGAINST MUTE AMR CTO METER",
+  row:{acct:"30-26144-0000517",name:"Ikram Ullah s/o Wajid Khan, Kanewar Charsadda",sload:"34",rmk:"Meter display washed"},cc:"XEN (OP) PESCO Charsadda Division for necessary action."};
+const LOPEN="Reference to the subject above during checking in your sub division following discrepancy has been observed";
+const LCLOSE="Therefore, you are directed to arrange the above mentioned meter for early replacement to settle the issue at once.";
+const RL={acct:"A/C Number",name:"Name & Address",sload:"S/Load",rmk:"Remarks"};
+/* the logo is kept as a picture inside the app so the PDF always has it, even offline */
+let LOGO="";fetch("pesco-logo.jpg").then(r=>r.blob()).then(b=>new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(b)})).then(d=>LOGO=d).catch(()=>{});
+const grow=el=>{if(el&&el.tagName==="TEXTAREA"){el.style.height="auto";el.style.height=(el.scrollHeight+4)+"px"}};
+let lcur=null,lview=null,lviewSaved=false,lauto=null;
+const newLetter=()=>({id:newId(),no:LS.no,date:today(),to1:LS.to1,to2:LS.to2,subj:LS.subj,open:LOPEN,close:LCLOSE,rows:[{...LS.row}],cc:[LS.cc],created:Date.now()});
+const saveDraft=()=>{try{localStorage.setItem(LDK,JSON.stringify(lcur))}catch(e){}};
+const getDraft=()=>{try{return JSON.parse(localStorage.getItem(LDK)||"null")}catch(e){return null}};
+const dropDraft=()=>{try{localStorage.removeItem(LDK)}catch(e){}};
+function fillLetterLists(){
+  const u=a=>[...new Set(a.map(x=>(x||"").trim()).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join("");
+  const L=Object.values(letters);
+  $("dl_lto1").innerHTML=u([LS.to1,...L.map(l=>l.to1)]);$("dl_lto2").innerHTML=u([LS.to2,...L.map(l=>l.to2)]);
+  $("dl_lcc").innerHTML=u([LS.cc,...L.flatMap(l=>l.cc||[])]);
+}
+function isSmp(el){
+  const v=(el.value||"").trim();if(!v)return false;
+  if(el.dataset.k)return ["no","to1","to2","subj"].includes(el.dataset.k)&&v===LS[el.dataset.k];
+  if(el.dataset.f)return v===LS.row[el.dataset.f];
+  if(el.dataset.c!=null)return v===LS.cc;
+  return false;
+}
+const markSmp=()=>document.querySelectorAll("#vLetF input,#vLetF textarea").forEach(el=>el.classList.toggle("smp",isSmp(el)&&!el.classList.contains("filled")));
+function drawLRows(){
+  $("lRows").innerHTML=lcur.rows.map((r,i)=>`<div class="lrow"><div class="top2"><span>Sr. No. ${i+1} <small style="font-size:14px;color:#555">(automatic)</small></span>${lcur.rows.length>1?`<button class="x" type="button" data-rx="${i}">✕ Remove row</button>`:""}</div>
+    <div class="lg2"><label class="fl"><span>A/C Number</span><input data-r="${i}" data-f="acct" inputmode="decimal" autocomplete="off"></label>
+    <label class="fl"><span>S/Load</span><input data-r="${i}" data-f="sload" inputmode="decimal" autocomplete="off"></label></div>
+    <label class="fl"><span>Name &amp; Address <span class="ok2" id="ok_${i}">${(r._a||[]).length?"✓ filled from saved proforma":""}</span></span><input data-r="${i}" data-f="name" autocomplete="off"></label>
+    <label class="fl"><span>Remarks</span><input data-r="${i}" data-f="rmk" autocomplete="off"></label></div>`).join("");
+  document.querySelectorAll("#lRows [data-r]").forEach(el=>{const r=lcur.rows[+el.dataset.r];el.value=r[el.dataset.f]??"";el.classList.toggle("filled",(r._a||[]).includes(el.dataset.f))});
+  markSmp();
+}
+function drawLCc(){
+  $("lCc").innerHTML=lcur.cc.map((c,i)=>`<div class="ccrow"><b>${i+1}.</b><input data-c="${i}" list="dl_lcc" autocomplete="off"><button class="btn red" type="button" data-cx="${i}" aria-label="Remove copy line" style="min-height:52px;padding:4px 14px">✕</button></div>`).join("")
+    ||`<p class="hint" style="margin:0 0 10px">No copies. Tap “Add copy line” if needed.</p>`;
+  document.querySelectorAll("#lCc [data-c]").forEach(el=>el.value=lcur.cc[+el.dataset.c]??"");
+  markSmp();
+}
+function openLetterForm(L,editing){
+  lcur=L;if(!lcur.rows)lcur.rows=[];if(!lcur.cc)lcur.cc=[];if(!lcur.rows.length)lcur.rows.push({acct:"",name:"",sload:"",rmk:""});
+  $("lfHead").textContent=lcur._edit?"Edit letter No. "+(lcur.no||"–"):"New letter";
+  document.querySelectorAll("#vLetF [data-k]").forEach(el=>el.value=lcur[el.dataset.k]??"");
+  fillLetterLists();drawLRows();drawLCc();show("letf");saveDraft();
+  document.querySelectorAll("#vLetF textarea").forEach(grow);
+}
+function autoFill(i){
+  const r=lcur&&lcur.rows[i];if(!r)return;
+  const p=Object.values(items).filter(x=>x.saved&&sameAcct(x.v.acct,r.acct)).sort((a,b)=>b.savedAt-a.savedAt)[0];
+  if(!p)return;
+  const got=[];
+  [["name",p.v.name],["sload",p.v.sload]].forEach(([f,v])=>{v=(v||"").trim();if(!v)return;const c=(r[f]||"").trim();if(!c||c===LS.row[f]){r[f]=v;got.push(f)}});
+  if(!got.length)return;
+  r._a=[...new Set([...(r._a||[]),...got])];
+  got.forEach(f=>{const el=document.querySelector(`#lRows [data-r="${i}"][data-f="${f}"]`);if(el){el.value=r[f];el.classList.add("filled");el.classList.remove("smp")}});
+  const ok=$("ok_"+i);if(ok)ok.textContent="✓ filled from saved proforma";
+  saveDraft();
+}
+$("vLetF").addEventListener("input",e=>{
+  const el=e.target;if(!lcur)return;
+  if(el.dataset.k)lcur[el.dataset.k]=el.value;
+  else if(el.dataset.r!=null){const i=+el.dataset.r,r=lcur.rows[i],f=el.dataset.f;r[f]=el.value;
+    if(r._a&&r._a.includes(f)){r._a=r._a.filter(x=>x!==f);el.classList.remove("filled")}
+    if(f==="acct"){clearTimeout(lauto);lauto=setTimeout(()=>autoFill(i),450)}}
+  else if(el.dataset.c!=null)lcur.cc[+el.dataset.c]=el.value;
+  el.classList.toggle("smp",isSmp(el)&&!el.classList.contains("filled"));grow(el);
+  saveDraft();
+});
+/* one tap selects everything in the box – easy to type over or delete */
+$("vLetF").addEventListener("focusin",e=>{const el=e.target;if(!el.matches("input:not([type=date]),textarea"))return;
+  setTimeout(()=>{try{el.setSelectionRange(0,el.value.length)}catch(x){try{el.select()}catch(y){}}},30)});
+$("lAddRow").onclick=()=>{lcur.rows.push({acct:"",name:"",sload:"",rmk:""});drawLRows();saveDraft()};
+$("lAddCc").onclick=()=>{lcur.cc.push("");drawLCc();saveDraft();const c=document.querySelectorAll("#lCc [data-c]");c[c.length-1]&&c[c.length-1].focus()};
+$("lRows").onclick=e=>{const b=e.target.closest("[data-rx]");if(!b)return;lcur.rows.splice(+b.dataset.rx,1);drawLRows();saveDraft()};
+$("lCc").onclick=e=>{const b=e.target.closest("[data-cx]");if(!b)return;lcur.cc.splice(+b.dataset.cx,1);drawLCc();saveDraft()};
+$("lBack").onclick=()=>show("let");
+$("lPrev").onclick=()=>openLetterView(null,JSON.parse(JSON.stringify(lcur)));
+function smpList(){
+  const L=lcur,o=[];
+  [["no","No."],["to1","To – line 1"],["to2","To – line 2"],["subj","Subject"]].forEach(([k,n])=>{if((L[k]||"").trim()===LS[k])o.push(n)});
+  L.rows.forEach((r,i)=>Object.keys(RL).forEach(f=>{const v=(r[f]||"").trim();if(v&&v===LS.row[f]&&!(r._a||[]).includes(f))o.push(`Row ${i+1} ${RL[f]}`)}));
+  L.cc.forEach((c,i)=>{if((c||"").trim()===LS.cc)o.push(`Copy to ${i+1}`)});
+  return o;
+}
+$("lSave").onclick=()=>{
+  const o=smpList();
+  if(o.length)ask({h:`⚠ ${o.length} box${o.length>1?"es still have":" still has"} sample text`,t:o.join(", "),w:"They are marked in yellow.",yes:"Save anyway",no:"← Go back and fix",red:false,ok:saveLetter});
+  else saveLetter();
+};
+function saveLetter(){
+  const L=JSON.parse(JSON.stringify(lcur)),id=L._edit||L.id,old=letters[id];
+  L.id=id;delete L._edit;
+  L.rows=L.rows.filter(r=>Object.keys(RL).some(f=>(r[f]||"").trim()));
+  L.cc=L.cc.filter(c=>(c||"").trim());
+  const base=`Letter No. ${(L.no||"").trim()||"(no number)"} - ${dmy(L.date)||dmyT(Date.now())}`.replace(/[\/\\:*?"<>|]/g,"-");
+  const used=new Set(Object.values(letters).filter(x=>x.id!==id).map(x=>x.file));let k=1;
+  while(used.has(base+(k>1?` (${k})`:"")+".pdf"))k++;
+  L.file=base+(k>1?` (${k})`:"")+".pdf";L.title=L.file.replace(/\.pdf$/,"");
+  L.old=old?[...(old.old||[]),...((old.file&&(old.file!==L.file||monthOf(old.date)!==monthOf(L.date)))?[{name:old.file,month:monthOf(old.date)}]:[])]:[];
+  L.savedAt=old?old.savedAt:Date.now();L.created=old?old.created:(L.created||Date.now());L.updated=Date.now();L.dirty=true;
+  letters[id]=L;
+  if(saveLetters()){dropDraft();lcur=null;showTick(L.title);fillLetterLists();openLetterView(id);queueSync(1500)}
+}
+function drawLetters(){
+  const d=getDraft();$("lDraft").hidden=!d;
+  if(d)$("lDraftTxt").textContent=(d._edit?"Editing letter No. "+(d.no||"–"):"New letter")+(d.subj?" – "+d.subj.slice(0,70):"");
+  const q=$("lq").value.trim(),ql=q.toLowerCase(),qd=digits(q);
+  const all=Object.values(letters).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.updated||0)-(a.updated||0));
+  const arr=all.filter(l=>!q||[l.no,l.to1,l.to2,l.subj,...(l.rows||[]).flatMap(r=>[r.acct,r.name])].some(t=>String(t??"").toLowerCase().includes(ql)||(qd.length>=3&&digits(t).includes(qd))));
+  $("lCount").textContent=`Saved letters (${all.length})`;
+  $("lList").innerHTML=arr.length?arr.map(l=>`<div class="card" style="--c:#9a3d00">
+    <div class="n">✉️ No. ${esc(l.no||"–")} · ${esc(dmy(l.date))}</div>
+    <div class="m">To: ${esc(l.to1||"–")}${l.to2?", "+esc(l.to2):""}</div><div class="m"><i>${esc(l.subj||"")}</i></div>
+    <div class="tags">${l.dirty?`<span class="tag w">Waiting to back up</span>`:`<span class="tag ok">In Google Drive ✓</span>`}${(l.rows||[]).filter(r=>r.acct).map(r=>accBtn(r.acct)).join(" ")}</div>
+    <div class="acts"><button class="btn" data-lv="${esc(l.id)}" type="button">👁 View</button><button class="btn alt" data-le="${esc(l.id)}" type="button">✎ Edit</button>
+    <button class="btn alt" data-lc="${esc(l.id)}" type="button">⧉ Copy</button><button class="btn red" data-lx="${esc(l.id)}" type="button">🗑 Delete</button></div></div>`).join("")
+    :`<div class="empty">${q?"No letter matches that search.":"No saved letters yet.<br>Tap “New letter” to make one."}</div>`;
+}
+$("lq").oninput=drawLetters;
+$("lNew").onclick=()=>{const d=getDraft();
+  if(d)ask({h:"You have an unfinished letter",t:"Continue it, or throw it away and start a new one?",yes:"✎ Continue it",no:"Start a new one",red:false,ok:()=>openLetterForm(d),cancel:()=>{dropDraft();openLetterForm(newLetter())}});
+  else openLetterForm(newLetter())};
+$("lDraftGo").onclick=()=>{const d=getDraft();if(d)openLetterForm(d)};
+$("lDraftDel").onclick=()=>ask({h:"Throw away the unfinished letter?",ok:()=>{dropDraft();drawLetters()}});
+$("lList").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset,cp=id=>JSON.parse(JSON.stringify(letters[id]));
+  if(d.lv)openLetterView(d.lv);
+  if(d.le){const L=cp(d.le);L._edit=L.id;openLetterForm(L)}
+  if(d.lc){const L=cp(d.lc);L.id=newId();L.no="";L.date=today();["file","title","savedAt","updated","old","dirty"].forEach(k=>delete L[k]);L.created=Date.now();openLetterForm(L);toast("Copy made – type the new letter number",2500)}
+  if(d.lx){const L=letters[d.lx];ask({h:"Delete this letter?",t:L.title||"No. "+L.no,
+    w:L.dirty?"⚠ This one is NOT in Google Drive yet. If you delete it now it is gone for good.":"It stays in Google Drive as a backup. This only removes it from the iPad.",
+    ok:()=>{delete letters[d.lx];saveLetters();toast("Deleted from the iPad");drawLetters();cloud()}})}};
+
+/* the letter page (US Letter) – the same HTML is shown on screen and turned into the PDF */
+function renderLetter(L){
+  const e=x=>esc((x||"").trim()),rows=(L.rows||[]).filter(r=>Object.keys(RL).some(f=>(r[f]||"").trim())),cc=(L.cc||[]).filter(c=>(c||"").trim());
+  return `<div class="lpage">
+  <div class="lhd"><img src="${LOGO||"pesco-logo.jpg"}" alt=""><b>PESHAWAR ELECTRIC SUPPLY COMPANY LIMITED</b></div>
+  <div class="linf"><div>Tel: No. 091-9211317<br>E-mail: cm.mt-psh@pesco.com.pk</div><div class="r">Office of the<br>Deputy Manager (M&amp;T)<br>PESCO PESHAWAR</div></div>
+  <div class="lhr"></div>
+  <div class="lno">No. ${e(L.no)||"__________"} / M&amp;T/PESH<br>Dated: ${esc(dmy(L.date))||"__________"}</div>
+  <div class="lto">${e(L.to1)}${(L.to2||"").trim()?"<br>"+e(L.to2):""}</div>
+  <div class="lsub"><span>Subject:</span><b>${e(L.subj)}</b></div>
+  ${(L.open||"").trim()?`<div class="lopen">${e(L.open)}</div>`:""}
+  ${rows.length?`<table class="lt"><tr><th style="width:10%">Sr.<br>No</th><th style="width:21%">A/C No</th><th style="width:29%">Name &amp; Address</th><th style="width:11%">S/Load</th><th>Remarks</th></tr>${rows.map((r,i)=>`<tr><td>${i+1}.</td><td>${e(r.acct)}</td><td>${e(r.name)}</td><td>${e(r.sload)}</td><td>${e(r.rmk)}</td></tr>`).join("")}</table>`:""}
+  ${(L.close||"").trim()?`<div class="lclose">${e(L.close)}</div>`:""}
+  <div class="lsig">Addl. Deputy Manager (M&amp;T)<br>PESCO PESHAWAR</div>
+  ${cc.length?`<div class="lcc">Copy to:<ol>${cc.map(c=>`<li>${esc(c.trim())}</li>`).join("")}</ol></div>`:""}
+  </div>`;
+}
+function makeLetterPdf(L){
+  const job=pdfBusy.then(async()=>{
+    if(!window.html2canvas||!window.jspdf)throw new Error("PDF tools missing");
+    const box=$("pdfsrc");box.style.width="215.9mm";box.innerHTML=renderLetter(L);
+    try{
+      const img=box.querySelector("img");if(img&&!img.complete)await new Promise(r=>{img.onload=img.onerror=r;setTimeout(r,4000)});if(img&&img.decode)try{await img.decode()}catch(e){}
+      const c=await html2canvas(box.querySelector(".lpage"),{scale:2.5,backgroundColor:"#fff",windowWidth:900,logging:false});
+      const W=215.9,H=279.4,pageH=Math.round(c.width/W*H);
+      const pdf=new jspdf.jsPDF({unit:"mm",format:"letter",compress:true});
+      for(let y=0,i=0;y<c.height-pageH*0.04;y+=pageH,i++){
+        const h=Math.min(pageH,c.height-y),s=document.createElement("canvas");s.width=c.width;s.height=pageH;
+        const g=s.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,s.width,s.height);g.drawImage(c,0,y,c.width,h,0,0,c.width,h);
+        if(i)pdf.addPage();pdf.addImage(s.toDataURL("image/jpeg",.92),"JPEG",0,0,W,H);
+      }
+      pdf.setProperties({title:L.title||"Letter"});return pdf.output("blob");
+    }finally{box.innerHTML="";box.style.width=""}
+  });
+  pdfBusy=job.catch(()=>{});return job;
+}
+function fitL(){const w=$("lsheet").clientWidth,z=Math.min(1,w/816);document.querySelectorAll("#lsheet .lpage").forEach(p=>p.style.zoom=z)}
+addEventListener("resize",()=>view==="letv"&&fitL());
+function openLetterView(id,obj){
+  lview=obj||letters[id];lviewSaved=!obj;if(!lview)return;
+  show("letv");
+  $("lvTitle").textContent=lviewSaved?lview.title:"Preview – not saved yet";
+  $("lsheet").innerHTML=renderLetter(lview);$("lvMsg").textContent="";
+  $("lvEdit").innerHTML=lviewSaved?"✎&nbsp; Edit":"✎&nbsp; Back to editing";
+  $("lvClose").innerHTML=lviewSaved?"✕&nbsp; Close":"← Back";
+  fitL();
+}
+$("lvEdit").onclick=()=>{if(lviewSaved){const L=JSON.parse(JSON.stringify(lview));L._edit=L.id;openLetterForm(L)}else show("letf")};
+$("lvClose").onclick=()=>show(lviewSaved?"let":"letf");
+const lname=()=>lview.file||"Letter preview.pdf";
+$("lvShare").onclick=async()=>{const m=$("lvMsg");$("lvShare").disabled=true;m.textContent="Making the PDF…";
+  try{await sharePdf(await makeLetterPdf(lview),lname());m.textContent=""}catch(e){m.textContent=e&&e.name==="AbortError"?"":"Could not make the PDF. Please try again."}
+  $("lvShare").disabled=false};
+$("lvDl").onclick=async()=>{const m=$("lvMsg");$("lvDl").disabled=true;m.textContent="Making the PDF…";
+  try{saveFile(await makeLetterPdf(lview),lname());m.textContent="PDF ready: "+lname()+" (in Files › Downloads)"}catch(e){m.textContent="Could not make the PDF. Please try again."}
+  $("lvDl").disabled=false};
+
+/* ============================ consumer history ============================ */
+function openHist(a){
+  show("hist");
+  const P=Object.values(items).filter(r=>r.saved&&sameAcct(r.v.acct,a)),
+    D=Object.values(daily).filter(e=>sameAcct(e.acct,a)),
+    L=Object.values(letters).filter(l=>(l.rows||[]).some(r=>sameAcct(r.acct,a)));
+  const all=[...P.map(r=>({k:"p",id:r.id,t:r.savedAt})),...D.map(e=>({k:"d",id:e.id,t:e.at})),
+    ...L.map(l=>({k:"l",id:l.id,t:new Date((l.date||"")+"T12:00").getTime()||l.updated}))].sort((x,y)=>y.t-x.t);
+  const nm=(P.sort((x,y)=>y.savedAt-x.savedAt)[0]||{v:{}}).v.name;
+  $("hTitle").textContent="Account "+a;
+  $("hSub").textContent=(nm?nm+" · ":"")+`${P.length} proforma${P.length===1?"":"s"}, ${D.length} Daily Progress entr${D.length===1?"y":"ies"}, ${L.length} letter${L.length===1?"":"s"}`;
+  $("hList").innerHTML=all.length?all.map(x=>{const o=describe(x.k,x.id);return `<div class="res" role="button" tabindex="0" data-k="${x.k}" data-id="${esc(x.id)}">${o.tag} <b>${esc(o.title)}</b><div>${esc(o.sub)}</div><div style="color:#444">${dmyT(x.t)}</div></div>`}).join("")
+    :`<div class="empty">Nothing found for this account.</div>`;
+}
+
+/* ============================ restore from Google Drive ============================ */
+function mergeIn(its,dl,lts,clean){
+  let a=0;
+  (its||[]).forEach(r=>{if(!r||!r.id||!r.v||!TYPES[r.type]||items[r.id])return;items[r.id]={...r,dirty:clean?false:!!r.dirty};a++});
+  if(dl)Object.values(dl).forEach(e=>{if(!e||!e.id||daily[e.id])return;daily[e.id]={...e,dirty:clean?false:!!e.dirty};a++});
+  (lts||[]).forEach(l=>{if(!l||!l.id||letters[l.id])return;letters[l.id]={...l,dirty:clean?false:!!l.dirty};a++});
+  saveAll();saveDaily();saveLetters();fillLists();cloud();return a;
+}
+async function restore(m){
+  if(!cfg.url){m.textContent="✗ Connect Google Drive first.";return}
+  if(!navigator.onLine){m.textContent="✗ No internet right now. Try again when the iPad is online.";return}
+  m.textContent="Getting your work from Google Drive… this can take a minute.";
+  try{const j=await post({restore:1});const a=mergeIn(j.items,j.daily,j.letters,true);
+    m.textContent=a?`✓ ${a} item${a>1?"s":""} brought back from Google Drive.`:"✓ Everything from Google Drive is already on this iPad."}
+  catch(e){m.textContent="✗ Could not restore. Check the internet and try again."}
+}
+$("bRestore").onclick=()=>ask({h:"Restore from Google Drive?",t:"Bring back all saved work from Google Drive.",w:"Nothing on this iPad is deleted.",yes:"⟲&nbsp; Yes, restore",red:false,ok:()=>restore($("rsMsg"))});
+$("bRestoreHome").onclick=async()=>{await restore($("rhMsg"));drawMain()};
+$("bEmptyNo").onclick=()=>{emptyNo=true;$("emptyCard").hidden=true};
+setInterval(()=>{todayTxt();if(view==="dp"&&!dAtTouched&&!dEdit)$("dAt").value=loc(Date.now())},30000);
+
 /* text size: A+ makes the app writing bigger (not the PDF) */
 let zl=0;try{zl=+localStorage.getItem("proformas-zoom")||0}catch(e){}
-function applyZ(){document.body.classList.remove("z1","z2");if(zl)document.body.classList.add("z"+zl);$("bText").textContent=["A+","A++","A"][zl]}
-$("bText").onclick=()=>{zl=(zl+1)%3;try{localStorage.setItem("proformas-zoom",zl)}catch(e){}applyZ()};applyZ();
+let xl=false;try{xl=localStorage.getItem("fieldoffice-xl")==="1"}catch(e){}
+function applyZ(){
+  const z=[1,1.12,1.25][zl]*(xl?1.18:1);
+  document.querySelectorAll("main>section").forEach(sec=>{sec.style.zoom=(sec.id==="vPrev"||sec.id==="vLetV")?"":(z===1?"":z)});
+  document.body.classList.toggle("xl",xl);$("bXL").classList.toggle("on",xl);$("bXL").textContent=xl?"XL ✓":"XL";
+  $("bText").textContent=["A+","A++","A"][zl]}
+$("bText").onclick=()=>{zl=(zl+1)%3;try{localStorage.setItem("proformas-zoom",zl)}catch(e){}applyZ()};
+$("bXL").onclick=()=>{xl=!xl;try{localStorage.setItem("fieldoffice-xl",xl?"1":"0")}catch(e){}applyZ();toast(xl?"Extra-large mode ON":"Extra-large mode OFF",1500)};
 /* ============================ start ============================ */
-show("home");cloud();$("firstRun").hidden=!!cfg.url;queueSync(3000);
+applyZ();show("main");cloud();$("firstRun").hidden=!!cfg.url;queueSync(3000);
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){
   navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{try{r.update()}catch(e){}}).catch(()=>{});
