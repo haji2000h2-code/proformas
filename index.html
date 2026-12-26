@@ -366,25 +366,24 @@ table.bigt td{border:2px solid #000;padding:10px;vertical-align:top}
 </style>
 <section id="vDP"><div class="two dp-l">
   <div class="sec"><h4 id="dHead">New entry</h4>
-    <label class="fl"><span>Account No.</span><input id="dAcct" inputmode="decimal" autocomplete="off" enterkeyhint="next"></label>
+    <label class="fl"><span>Account Number</span><input id="dAcct" inputmode="decimal" autocomplete="off" enterkeyhint="next"></label>
+    <label class="fl" style="margin-top:12px"><span>Meter Number</span><input id="dMno" autocomplete="off" enterkeyhint="next"></label>
     <label class="fl" style="margin-top:12px"><span>Remarks</span><textarea id="dRmk" style="min-height:96px"></textarea></label>
-    <label class="fl" style="margin-top:12px"><span>To</span><input id="dTo" list="dl_dto" placeholder="e.g. SDO Hayatabad" autocomplete="off"></label>
-    <label class="fl" style="margin-top:12px"><span>Date &amp; Time</span><small>Filled in by itself – tap to change</small><input id="dAt" type="datetime-local"></label>
-    <div class="auto">Sr. No. <b id="dSr"></b> – added by itself</div>
+    <div class="auto">S.No <b id="dSr"></b> – added by itself</div>
     <button class="btn" id="dSave" type="button" style="width:100%;margin-top:14px;min-height:70px;font-size:24px;background:#0f6b3a">✓&nbsp; Save entry</button>
     <button class="btn alt" id="dCancel" type="button" style="width:100%;margin-top:10px" hidden>Cancel editing</button>
   </div>
   <div class="sec">
     <div class="hd"><h3 id="dCount">Saved entries</h3><button class="btn" id="dView" type="button">📄&nbsp; View</button></div>
-    <input id="dq" type="search" placeholder="🔍 Search account number" autocomplete="off" style="margin-bottom:12px">
+    <input id="dq" type="search" placeholder="🔍 Search account or meter number" autocomplete="off" style="margin-bottom:12px">
     <div id="dList"></div>
   </div>
 </div></section>
 
 <section id="vDPV">
   <div class="pbar"><button class="btn" id="dvShare" type="button" style="background:#0f6b3a">⤴&nbsp; Share / Print</button><button class="btn alt" id="dvClose" type="button">✕&nbsp; Close</button><span class="pmsg" id="dvMsg"></span></div>
-  <div class="seg" id="dvSeg"><button data-p="d" class="on" type="button">Today</button><button data-p="w" type="button">This week</button><button data-p="m" type="button">This month</button><button data-p="a" type="button">All</button></div>
-  <div class="dpsheet"><h2 id="dvTitle"></h2><p id="dvSub"></p><div id="dvTable"></div></div>
+  <div class="seg" id="dvSeg"><button data-p="d" class="on" type="button">Today</button><button data-p="y" type="button">Yesterday</button><button data-p="p" type="button" id="dvPick">📅&nbsp; Pick a date</button><input id="dvDate" type="date" aria-label="Pick a date" style="width:auto;min-height:50px;font-size:18px;padding:6px 12px;display:none"></div>
+  <div class="dpsheet"><h2 id="dvTitle"></h2><div id="dvTable"></div></div>
 </section>
 
 <!-- ======================= LETTERS ======================= -->
@@ -472,7 +471,7 @@ table.lt th,table.lt td{border:1pt solid #000;padding:2mm 1.5mm;text-align:cente
   <div id="hList"></div>
 </section>
 
-<datalist id="dl_dto"></datalist><datalist id="dl_lto1"></datalist><datalist id="dl_lto2"></datalist><datalist id="dl_lsubj"></datalist><datalist id="dl_lcc"></datalist>
+<datalist id="dl_lto1"></datalist><datalist id="dl_lto2"></datalist><datalist id="dl_lsubj"></datalist><datalist id="dl_lcc"></datalist>
 
 <!-- dialogs -->
 <style>
@@ -812,7 +811,7 @@ const ART='<svg viewBox="0 0 120 120" aria-hidden="true"><rect x="18" y="10" wid
 $("types").innerHTML=ORDER.map(k=>{const T=TYPES[k];return `<button class="type" type="button" data-t="${k}" style="--c:${T.c}"><b>${T.n}</b><span class="go">Tap to start →</span></button>`}).join("");
 $("types").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;
   const t=b.dataset.t,last=Object.values(items).filter(r=>r.saved).sort((a,b)=>b.savedAt-a.savedAt)[0];
-  const v={cdate:today(),dated:today()};if(last)CARRY.forEach(k=>{if(last.v[k])v[k]=last.v[k]});
+  const v={cdate:today(),dated:today(),seals:"Company seals"};if(last)CARRY.forEach(k=>{if(last.v[k])v[k]=last.v[k]});
   const r={id:newId(),type:t,v,created:Date.now(),updated:Date.now(),saved:false};
   items[r.id]=r;saveAll();openForm(r,0);
 };
@@ -1079,7 +1078,7 @@ let emptyNo=false;
 function todayTxt(){$("todayTxt").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
 function describe(k,id){
   if(k==="p"){const r=items[id]||{v:{}};return{tag:`<span class="kt k-p">PROFORMA</span>`,title:r.title||"Proforma",sub:r.v.name||"–",acct:r.v.acct}}
-  if(k==="d"){const e=daily[id]||{};return{tag:`<span class="kt k-d">DAILY</span>`,title:`Sr. ${e.sr} · ${e.acct||"–"}`,sub:[e.rmk,e.to?"To: "+e.to:""].filter(Boolean).join(" · ")||"–",acct:e.acct}}
+  if(k==="d"){const e=daily[id]||{};return{tag:`<span class="kt k-d">DAILY</span>`,title:`S.No ${e.sr} · ${e.acct||"–"}`,sub:[e.mno?"Meter "+e.mno:"",e.rmk].filter(Boolean).join(" · ")||"–",acct:e.acct}}
   const l=letters[id]||{rows:[]};return{tag:`<span class="kt k-l">LETTER</span>`,title:`No. ${l.no||"–"} · ${dmy(l.date)}`,sub:"To: "+(l.to1||"–"),acct:(l.rows[0]||{}).acct};
 }
 function openItem(k,id){
@@ -1112,7 +1111,7 @@ function searchAll(q){
   const ql=q.toLowerCase(),qd=digits(q),hit=t=>{t=String(t??"");return t.toLowerCase().includes(ql)||(qd.length>=3&&digits(t).includes(qd))};
   const out=[];
   Object.values(items).filter(r=>r.saved).forEach(r=>{if([r.title,r.v.name,r.v.acct,r.v.mno,r.v.simno,r.v.r_no,r.v.b_no].some(hit))out.push({k:"p",id:r.id,t:r.savedAt})});
-  Object.values(daily).forEach(e=>{if([e.acct,e.rmk,e.to].some(hit))out.push({k:"d",id:e.id,t:e.at})});
+  Object.values(daily).forEach(e=>{if([e.acct,e.mno,e.rmk].some(hit))out.push({k:"d",id:e.id,t:e.at})});
   Object.values(letters).forEach(l=>{if([l.no,l.to1,l.to2,l.subj,...(l.rows||[]).flatMap(r=>[r.acct,r.name,r.rmk])].some(hit))out.push({k:"l",id:l.id,t:l.updated||l.savedAt})});
   return out.sort((a,b)=>b.t-a.t);
 }
@@ -1137,7 +1136,7 @@ $("bSum").onclick=async()=>{
     sec(`Proformas (${P.length})`);
     y=P.length?pdfTable(pdf,[["#",9],["Time",15],["Type",38],["Consumer",58],["Account No.",32],["Meter No.",30]],P.map((r,i)=>[i+1,hm(r.savedAt),TYPES[r.type].n,r.v.name||"-",r.v.acct||"-",r.v.mno||"-"]),y,{fs:10.5})+9:y+8;
     sec(`Daily Progress (${D.length})`);
-    y=D.length?pdfTable(pdf,[["Sr.",12],["Account No.",34],["Remarks",70],["To",46],["Time",20]],D.map(e=>[e.sr,e.acct||"",e.rmk||"",e.to||"",hm(e.at)]),y,{fs:10.5})+9:y+8;
+    y=D.length?pdfTable(pdf,[["S.No",14],["Account Number",40],["Meter Number",36],["Remarks",92]],D.map((e,i)=>[i+1,e.acct||"",e.mno||"",e.rmk||""]),y,{fs:10.5})+9:y+8;
     sec(`Letters (${L.length})`);
     if(L.length)pdfTable(pdf,[["No.",26],["Date",26],["To",56],["Subject",74]],L.map(l=>[l.no||"-",dmy(l.date),[l.to1,l.to2].filter(Boolean).join(", "),l.subj||""]),y,{fs:10.5});
     await sharePdf(pdf.output("blob"),"Today's summary "+d+".pdf");
@@ -1145,82 +1144,82 @@ $("bSum").onclick=async()=>{
 };
 
 /* ============================ daily progress ============================ */
-let dEdit=null,dAtTouched=false;
-const loc=t=>{const d=new Date(t);return`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`};
+/* boxes: S.No (automatic) · Account Number · Meter Number · Remarks – the day is noted by itself */
+let dEdit=null;
 const nextSr=()=>Object.values(daily).reduce((m,e)=>Math.max(m,e.sr||0),0)+1;
-function fillDL(){$("dl_dto").innerHTML=[...new Set(Object.values(daily).map(e=>(e.to||"").trim()).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join("")}
+const ymdOf=t=>{const d=new Date(t);return`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`};
 function resetDP(){
-  dEdit=null;dAtTouched=false;["dAcct","dRmk","dTo"].forEach(i=>$(i).value="");$("dAt").value=loc(Date.now());
-  $("dSr").textContent=nextSr();$("dHead").textContent="New entry";$("dCancel").hidden=true;$("dSave").innerHTML="✓&nbsp; Save entry";fillDL();
+  dEdit=null;["dAcct","dMno","dRmk"].forEach(i=>$(i).value="");
+  $("dSr").textContent=nextSr();$("dHead").textContent="New entry";$("dCancel").hidden=true;$("dSave").innerHTML="✓&nbsp; Save entry";
 }
 function openDP(){
-  if(!dEdit&&!$("dAcct").value&&!$("dRmk").value&&!$("dTo").value)resetDP();
-  else if(!dAtTouched)$("dAt").value=loc(Date.now());
+  if(!dEdit&&!$("dAcct").value&&!$("dMno").value&&!$("dRmk").value)resetDP();
   if(!dEdit)$("dSr").textContent=nextSr();
   drawDP();
 }
 function editDP(id){
   const e=daily[id];if(!e)return;
-  show("dp");dEdit=id;dAtTouched=true;
-  $("dAcct").value=e.acct||"";$("dRmk").value=e.rmk||"";$("dTo").value=e.to||"";$("dAt").value=loc(e.at);
+  show("dp");dEdit=id;
+  $("dAcct").value=e.acct||"";$("dMno").value=e.mno||"";$("dRmk").value=e.rmk||"";
   $("dSr").textContent=e.sr;$("dHead").textContent="Edit entry "+e.sr;$("dCancel").hidden=false;$("dSave").innerHTML="✓&nbsp; Save changes";
   scrollTo(0,0);
 }
-$("dAt").addEventListener("input",()=>dAtTouched=true);
 $("dCancel").onclick=()=>resetDP();
 $("dSave").onclick=()=>{
-  const v={acct:$("dAcct").value.trim(),rmk:$("dRmk").value.trim(),to:$("dTo").value.trim()};
-  let at=dAtTouched&&$("dAt").value?new Date($("dAt").value).getTime():Date.now();if(!isFinite(at))at=Date.now();
+  const v={acct:$("dAcct").value.trim(),mno:$("dMno").value.trim(),rmk:$("dRmk").value.trim()};
   let sr;
-  if(dEdit&&daily[dEdit]){Object.assign(daily[dEdit],v,{at,dirty:true,updated:Date.now()});sr=daily[dEdit].sr}
-  else{const id=newId();sr=nextSr();daily[id]={id,sr,...v,at,created:Date.now(),updated:Date.now(),dirty:true}}
+  if(dEdit&&daily[dEdit]){Object.assign(daily[dEdit],v,{dirty:true,updated:Date.now()});sr=daily[dEdit].sr}   // keeps its day
+  else{const id=newId();sr=nextSr();daily[id]={id,sr,...v,at:Date.now(),created:Date.now(),updated:Date.now(),dirty:true}}
   if(saveDaily()){showTick("Entry "+sr+" saved");resetDP();drawDP();queueSync(1500)}
 };
 function drawDP(){
   const q=$("dq").value.trim(),qd=digits(q),ql=q.toLowerCase();
   const all=Object.values(daily).sort((a,b)=>b.sr-a.sr);
-  const arr=all.filter(e=>!q||(qd.length&&digits(e.acct).includes(qd))||String(e.acct||"").toLowerCase().includes(ql));
+  const hit=t=>(qd.length&&digits(t).includes(qd))||String(t||"").toLowerCase().includes(ql);
+  const arr=all.filter(e=>!q||hit(e.acct)||hit(e.mno));
   $("dCount").textContent=`Saved entries (${all.length})`;
   $("dList").innerHTML=arr.length?arr.map((e,i)=>`<div class="ent r${i%3}">
-    <div class="h">${e.sr} · ${esc(e.acct||"–")}${e.rmk?` <span style="font-weight:600">· ${esc(e.rmk)}</span>`:""}</div>
-    <div class="s">${e.to?"To: "+esc(e.to)+" · ":""}${dmyT(e.at)} ${hm(e.at)}${e.dirty?" · <b>waiting to back up</b>":""}</div>
+    <div class="h">${e.sr} · ${esc(e.acct||"–")}${e.mno?` · ${esc(e.mno)}`:""}${e.rmk?` <span style="font-weight:600">· ${esc(e.rmk)}</span>`:""}</div>
+    <div class="s">${dmyT(e.at)}${e.dirty?" · <b>waiting to back up</b>":""}</div>
     <div class="acts">${e.acct?accBtn(e.acct):""}<button class="btn alt" data-de="${esc(e.id)}" type="button">✎ Edit</button><button class="btn red" data-dx="${esc(e.id)}" type="button">🗑 Delete</button></div></div>`).join("")
-    :`<div class="empty">${q?"No entry matches that account number.":"No entries yet.<br>Fill in the form and tap “Save entry”."}</div>`;
+    :`<div class="empty">${q?"No entry matches that account or meter number.":"No entries yet.<br>Fill in the form and tap “Save entry”."}</div>`;
 }
 $("dq").oninput=drawDP;
 $("dList").onclick=e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.de)editDP(b.dataset.de);
   if(b.dataset.dx){const x=daily[b.dataset.dx];
-    ask({h:"Delete this entry?",t:`Sr. ${x.sr} · ${x.acct||"–"}`,w:"It is removed from the iPad and from the Google Drive list.",
+    ask({h:"Delete this entry?",t:`S.No ${x.sr} · ${x.acct||"–"}`,w:"It is removed from the iPad and from the Google Drive list.",
       ok:()=>{delete daily[x.id];if(dEdit===x.id)resetDP();saveDaily();setDChanged(true);drawDP();queueSync(1500)}})}};
 function dailyCsv(){
   const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
-  return "\ufeff"+[["Sr. No.","Account No.","Remarks","To","Date","Time"],...Object.values(daily).sort((a,b)=>a.sr-b.sr).map(e=>[e.sr,e.acct,e.rmk,e.to,dmyT(e.at),hm(e.at)])].map(r=>r.map(q).join(",")).join("\r\n");
+  return "\ufeff"+[["S.No","Account Number","Meter Number","Remarks","Date"],...Object.values(daily).sort((a,b)=>a.sr-b.sr).map(e=>[e.sr,e.acct,e.mno,e.rmk,dmyT(e.at)])].map(r=>r.map(q).join(",")).join("\r\n");
 }
 
-/* daily progress view: big table, Today / This week / This month / All */
+/* daily progress view: Today / Yesterday / any date – that day can be shared */
 let dvP="d";
-const PL={d:"today",w:"this week",m:"this month",a:"all"};
 $("dView").onclick=()=>show("dpv");
 $("dvClose").onclick=()=>show("dp");
-$("dvSeg").onclick=e=>{const b=e.target.closest("[data-p]");if(!b)return;dvP=b.dataset.p;drawDPV()};
-const dvRows=()=>{const t0=startOf(dvP);return Object.values(daily).filter(e=>dvP==="a"||e.at>=t0).sort((a,b)=>a.at-b.at||a.sr-b.sr)};
-const dvTitle=()=>dvP==="d"?"Daily Progress – "+dmyT(Date.now()):dvP==="w"?"Daily Progress – week from "+dmyT(startOf("w"))
-  :dvP==="m"?"Daily Progress – "+new Date().toLocaleString("en-GB",{month:"long",year:"numeric"}):"Daily Progress – all entries";
+const dvDay=()=>dvP==="d"?ymdOf(Date.now()):dvP==="y"?ymdOf(startOf("d")-12*3600e3):($("dvDate").value||ymdOf(Date.now()));
+$("dvSeg").onclick=e=>{const b=e.target.closest("[data-p]");if(!b)return;dvP=b.dataset.p;
+  if(dvP==="p"){const i=$("dvDate");i.style.display="";if(!i.value)i.value=ymdOf(Date.now());try{i.showPicker&&i.showPicker()}catch(x){}i.focus()}
+  drawDPV()};
+$("dvDate").onchange=()=>{dvP="p";drawDPV()};
+const dvRows=()=>{const d=dvDay();return Object.values(daily).filter(e=>ymdOf(e.at)===d).sort((a,b)=>a.at-b.at||a.sr-b.sr)};
+const dvTitle=()=>"Daily Progress – "+dmy(dvDay());
 function drawDPV(){
   document.querySelectorAll("#dvSeg button").forEach(b=>b.classList.toggle("on",b.dataset.p===dvP));
-  const r=dvRows();$("dvTitle").textContent=dvTitle();$("dvSub").textContent=`Hamid Ali | PESCO | ${r.length} entr${r.length===1?"y":"ies"}`;$("dvMsg").textContent="";
-  $("dvTable").innerHTML=r.length?`<table class="bigt"><tr><th style="width:60px">Sr.</th><th style="width:20%">Account No.</th><th>Remarks</th><th style="width:22%">To</th><th style="width:130px">Date &amp; Time</th></tr>`+
-    r.map((e,i)=>`<tr class="r${i%3}"><td>${e.sr}</td><td>${esc(e.acct)}</td><td>${esc(e.rmk)}</td><td>${esc(e.to)}</td><td>${dmyT(e.at)}<br>${hm(e.at)}</td></tr>`).join("")+`</table>`
-    :`<div class="empty">No entries for ${PL[dvP]}.</div>`;
+  $("dvDate").style.display=dvP==="p"?"":"none";
+  const r=dvRows();$("dvTitle").textContent=dvTitle();$("dvMsg").textContent="";
+  $("dvTable").innerHTML=r.length?`<table class="bigt"><tr><th style="width:80px">S.No</th><th style="width:26%">Account Number</th><th style="width:22%">Meter Number</th><th>Remarks</th></tr>`+
+    r.map((e,i)=>`<tr class="r${i%3}"><td>${i+1}</td><td>${esc(e.acct)}</td><td>${esc(e.mno)}</td><td>${esc(e.rmk)}</td></tr>`).join("")+`</table>`
+    :`<div class="empty">No entries for ${dmy(dvDay())}.</div>`;
 }
 $("dvShare").onclick=async()=>{
-  const r=dvRows();if(!r.length){$("dvMsg").textContent="No entries for "+PL[dvP]+".";return}
+  const r=dvRows();if(!r.length){$("dvMsg").textContent="No entries for "+dmy(dvDay())+".";return}
   try{
     const pdf=new jspdf.jsPDF({unit:"mm",format:"a4",orientation:"landscape"});
-    pdf.setFont("helvetica","bold");pdf.setFontSize(22);pdf.text(pdfTxt(dvTitle()),12,16);
-    pdf.setFont("helvetica","normal");pdf.setFontSize(13);pdf.text(`Hamid Ali  |  PESCO  |  ${r.length} entr${r.length===1?"y":"ies"}`,12,23.5);
-    pdfTable(pdf,[["Sr.",16],["Account No.",50],["Remarks",95],["To",66],["Date & Time",46]],r.map(e=>[e.sr,e.acct||"",e.rmk||"",e.to||"",dmyT(e.at)+"\n"+hm(e.at)]),29,{fs:15,lw:0.5,shade:true,x:12,top:12});
+    pdf.setFont("helvetica","bold");pdf.setFontSize(22);pdf.text(pdfTxt(dvTitle()),12,17);
+    pdfTable(pdf,[["S.No",22],["Account Number",62],["Meter Number",55],["Remarks",134]],r.map((e,i)=>[i+1,e.acct||"",e.mno||"",e.rmk||""]),25,{fs:15,lw:0.5,shade:true,x:12,top:12});
     await sharePdf(pdf.output("blob"),pdfTxt(dvTitle())+".pdf");
   }catch(e){$("dvMsg").textContent=e&&e.name==="AbortError"?"":"Could not make the PDF."}
 };
@@ -1452,7 +1451,7 @@ async function restore(m){
 $("bRestore").onclick=()=>ask({h:"Restore from Google Drive?",t:"Bring back all saved work from Google Drive.",w:"Nothing on this iPad is deleted.",yes:"⟲&nbsp; Yes, restore",red:false,ok:()=>restore($("rsMsg"))});
 $("bRestoreHome").onclick=async()=>{await restore($("rhMsg"));drawMain()};
 $("bEmptyNo").onclick=()=>{emptyNo=true;$("emptyCard").hidden=true};
-setInterval(()=>{todayTxt();if(view==="dp"&&!dAtTouched&&!dEdit)$("dAt").value=loc(Date.now())},30000);
+setInterval(todayTxt,30000);
 
 /* text size: A+ makes the app writing bigger (not the PDF) */
 let zl=0;try{zl=+localStorage.getItem("proformas-zoom")||0}catch(e){}
