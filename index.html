@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes, viewport-fit=cover">
 <meta name="theme-color" content="#16181c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -361,8 +361,16 @@ table.pf td.c{font-weight:700}
 table.bigt{border-collapse:collapse;width:100%;background:#fff;font-size:20px}
 table.bigt th{background:#111;color:#fff;text-align:left;padding:10px;border:2px solid #000}
 table.bigt td{border:2px solid #000;padding:10px;vertical-align:top}
-.dpsheet{background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.25);padding:3.5% 4%;border-radius:2px;aspect-ratio:297/210;max-width:1100px;margin:0 auto}
-.dpsheet h3{font-size:22px;margin:18px 0 8px}
+.dpsheet{background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.25);padding:3.5% 4%;border-radius:2px;aspect-ratio:210/297;max-width:760px;margin:0 auto}
+.dpsheet h3{font-size:18px;margin:16px 0 6px}
+/* at 100% the page matches the A4 PDF: 12 pt entries, 18 pt title */
+.dpsheet{width:100%;padding:43px 43px}
+.dpsheet h2{font-size:23px!important;margin:0 0 14px!important}
+.dpsheet table.bigt{font-size:15.5px}
+.dpsheet table.bigt th,.dpsheet table.bigt td{padding:10px 9px;border-width:1.6px}
+.zbar{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 12px}
+.zbar .btn{min-width:72px;min-height:56px;font-size:30px;padding:0 14px;flex:0 0 auto}
+.zbar span{font-size:20px;font-weight:800;min-width:70px;text-align:center}
 .dpsheet h2{margin:0;font-size:28px}.dpsheet p{margin:2px 0 14px;font-size:17px}
 </style>
 <section id="vDP"><div class="two dp-l">
@@ -385,7 +393,8 @@ table.bigt td{border:2px solid #000;padding:10px;vertical-align:top}
 <section id="vDPV">
   <div class="pbar"><button class="btn" id="dvShare" type="button" style="background:#0f6b3a">⤴&nbsp; Share / Print</button><button class="btn alt" id="dvClose" type="button">✕&nbsp; Close</button><span class="pmsg" id="dvMsg"></span></div>
   <div class="seg" id="dvSeg"><button data-p="d" class="on" type="button">Today</button><button data-p="y" type="button">Yesterday</button><button data-p="p" type="button" id="dvPick">📅&nbsp; Pick a date</button><button data-p="a" type="button">Show all</button><input id="dvDate" type="date" aria-label="Pick a date" style="width:auto;min-height:50px;font-size:18px;padding:6px 12px;display:none"></div>
-  <div class="dpsheet"><h2 id="dvTitle"></h2><div id="dvTable"></div></div>
+  <div class="zbar"><button class="btn alt" id="dvZout" type="button" aria-label="Zoom out">－</button><span id="dvZv">100%</span><button class="btn alt" id="dvZin" type="button" aria-label="Zoom in">＋</button></div>
+  <div id="dvWrap" style="overflow:auto;-webkit-overflow-scrolling:touch"><div class="dpsheet" id="dvSheet"><h2 id="dvTitle"></h2><div id="dvTable"></div></div></div>
 </section>
 
 <!-- ======================= LETTERS ======================= -->
@@ -1208,6 +1217,9 @@ $("dvSeg").onclick=e=>{const b=e.target.closest("[data-p]");if(!b)return;dvP=b.d
   if(dvP==="p"){const i=$("dvDate");i.style.display="";if(!i.value)i.value=ymdOf(Date.now());try{i.showPicker&&i.showPicker()}catch(x){}i.focus()}
   drawDPV()};
 $("dvDate").onchange=()=>{dvP="p";drawDPV()};
+/* zoom the report on screen (the shared PDF is not changed) */
+let dvZ=1;const setDvZ=z=>{dvZ=Math.min(2.5,Math.max(.6,Math.round(z*10)/10));$("dvSheet").style.zoom=dvZ===1?"":dvZ;$("dvZv").textContent=Math.round(dvZ*100)+"%"};
+$("dvZin").onclick=()=>setDvZ(dvZ+.2);$("dvZout").onclick=()=>setDvZ(dvZ-.2);
 const dvRows=()=>{const d=dvDay();return Object.values(daily).filter(e=>dvP==="a"||ymdOf(e.at)===d).sort((a,b)=>a.at-b.at||a.sr-b.sr)};
 const dvTitle=()=>dvP==="a"?"Daily Progress – All entries":"Daily Progress – "+dmy(dvDay());
 /* "Show all": the entries split by day, each day with its own heading and table */
@@ -1224,14 +1236,14 @@ function drawDPV(){
 $("dvShare").onclick=async()=>{
   const r=dvRows();if(!r.length){$("dvMsg").textContent=dvP==="a"?"No entries yet.":"No entries for "+dmy(dvDay())+".";return}
   try{
-    const pdf=new jspdf.jsPDF({unit:"mm",format:"a4",orientation:"landscape"});
-    pdf.setFont("helvetica","bold");pdf.setFontSize(26);pdf.text(pdfTxt(dvTitle()),12,20);
-    const cols=[["S.No",24],["Account Number",72],["Meter Number",60],["Remarks",117]],opt={fs:18,lw:0.7,shade:true,x:12,top:12,pad:9,px:3.5};
-    if(dvP!=="a")pdfTable(pdf,cols,r.map((e,i)=>[i+1,e.acct||"",e.mno||"",e.rmk||""]),28,opt);
-    else{let y=36;dvGroups().forEach(g=>{
-      if(y>165){pdf.addPage();y=16}
-      pdf.setFont("helvetica","bold");pdf.setFontSize(19);pdf.text(dmy(g.d),12,y);
-      y=pdfTable(pdf,cols,g.rows.map((e,i)=>[i+1,e.acct||"",e.mno||"",e.rmk||""]),y+3,opt)+12})}
+    const pdf=new jspdf.jsPDF({unit:"mm",format:"a4",orientation:"portrait"});
+    pdf.setFont("helvetica","bold");pdf.setFontSize(18);pdf.text(pdfTxt(dvTitle()),12,20);
+    const cols=[["S.No",22],["Account Number",52],["Meter Number",42],["Remarks",70]],opt={fs:12,lw:0.5,shade:true,x:12,top:14,pad:6,px:2.5};
+    if(dvP!=="a")pdfTable(pdf,cols,r.map((e,i)=>[i+1,e.acct||"",e.mno||"",e.rmk||""]),27,opt);
+    else{let y=33;dvGroups().forEach(g=>{
+      if(y>250){pdf.addPage();y=18}
+      pdf.setFont("helvetica","bold");pdf.setFontSize(14);pdf.text(dmy(g.d),12,y);
+      y=pdfTable(pdf,cols,g.rows.map((e,i)=>[i+1,e.acct||"",e.mno||"",e.rmk||""]),y+3,opt)+10})}
     await sharePdf(pdf.output("blob"),pdfTxt(dvTitle())+".pdf");
   }catch(e){$("dvMsg").textContent=e&&e.name==="AbortError"?"":"Could not make the PDF."}
 };
