@@ -356,12 +356,13 @@ table.pf td.c{font-weight:700}
 .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
 .hd h3{margin:0;font-size:24px}
 .seg{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
-.seg button{border:2.5px solid #000;background:#fff;border-radius:12px;padding:10px 18px;font-weight:800;font-size:18px;min-height:50px}
+.seg button{border:2.5px solid #000;background:#fff;color:#000;border-radius:12px;padding:10px 18px;font-weight:800;font-size:18px;min-height:50px}
 .seg button.on{background:#000;color:#fff}
 table.bigt{border-collapse:collapse;width:100%;background:#fff;font-size:20px}
 table.bigt th{background:#111;color:#fff;text-align:left;padding:10px;border:2px solid #000}
 table.bigt td{border:2px solid #000;padding:10px;vertical-align:top}
-.dpsheet{background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.2);padding:20px 24px;border-radius:6px}
+.dpsheet{background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.25);padding:3.5% 4%;border-radius:2px;aspect-ratio:297/210;max-width:1100px;margin:0 auto}
+.dpsheet h3{font-size:22px;margin:18px 0 8px}
 .dpsheet h2{margin:0;font-size:28px}.dpsheet p{margin:2px 0 14px;font-size:17px}
 </style>
 <section id="vDP"><div class="two dp-l">
@@ -383,7 +384,7 @@ table.bigt td{border:2px solid #000;padding:10px;vertical-align:top}
 
 <section id="vDPV">
   <div class="pbar"><button class="btn" id="dvShare" type="button" style="background:#0f6b3a">⤴&nbsp; Share / Print</button><button class="btn alt" id="dvClose" type="button">✕&nbsp; Close</button><span class="pmsg" id="dvMsg"></span></div>
-  <div class="seg" id="dvSeg"><button data-p="d" class="on" type="button">Today</button><button data-p="y" type="button">Yesterday</button><button data-p="p" type="button" id="dvPick">📅&nbsp; Pick a date</button><input id="dvDate" type="date" aria-label="Pick a date" style="width:auto;min-height:50px;font-size:18px;padding:6px 12px;display:none"></div>
+  <div class="seg" id="dvSeg"><button data-p="d" class="on" type="button">Today</button><button data-p="y" type="button">Yesterday</button><button data-p="p" type="button" id="dvPick">📅&nbsp; Pick a date</button><button data-p="a" type="button">Show all</button><input id="dvDate" type="date" aria-label="Pick a date" style="width:auto;min-height:50px;font-size:18px;padding:6px 12px;display:none"></div>
   <div class="dpsheet"><h2 id="dvTitle"></h2><div id="dvTable"></div></div>
 </section>
 
@@ -1207,22 +1208,30 @@ $("dvSeg").onclick=e=>{const b=e.target.closest("[data-p]");if(!b)return;dvP=b.d
   if(dvP==="p"){const i=$("dvDate");i.style.display="";if(!i.value)i.value=ymdOf(Date.now());try{i.showPicker&&i.showPicker()}catch(x){}i.focus()}
   drawDPV()};
 $("dvDate").onchange=()=>{dvP="p";drawDPV()};
-const dvRows=()=>{const d=dvDay();return Object.values(daily).filter(e=>ymdOf(e.at)===d).sort((a,b)=>a.at-b.at||a.sr-b.sr)};
-const dvTitle=()=>"Daily Progress – "+dmy(dvDay());
+const dvRows=()=>{const d=dvDay();return Object.values(daily).filter(e=>dvP==="a"||ymdOf(e.at)===d).sort((a,b)=>a.at-b.at||a.sr-b.sr)};
+const dvTitle=()=>dvP==="a"?"Daily Progress – All entries":"Daily Progress – "+dmy(dvDay());
+/* "Show all": the entries split by day, each day with its own heading and table */
+const dvGroups=()=>{const g=[];dvRows().forEach(e=>{const d=ymdOf(e.at);let x=g[g.length-1];if(!x||x.d!==d)g.push(x={d,rows:[]});x.rows.push(e)});return g};
+const dvTbl=r=>`<table class="bigt"><tr><th style="width:80px">S.No</th><th style="width:26%">Account Number</th><th style="width:22%">Meter Number</th><th>Remarks</th></tr>`+
+  r.map((e,i)=>`<tr class="r${i%3}"><td>${i+1}</td><td>${esc(e.acct)}</td><td>${esc(e.mno)}</td><td>${esc(e.rmk)}</td></tr>`).join("")+`</table>`;
 function drawDPV(){
   document.querySelectorAll("#dvSeg button").forEach(b=>b.classList.toggle("on",b.dataset.p===dvP));
   $("dvDate").style.display=dvP==="p"?"":"none";
   const r=dvRows();$("dvTitle").textContent=dvTitle();$("dvMsg").textContent="";
-  $("dvTable").innerHTML=r.length?`<table class="bigt"><tr><th style="width:80px">S.No</th><th style="width:26%">Account Number</th><th style="width:22%">Meter Number</th><th>Remarks</th></tr>`+
-    r.map((e,i)=>`<tr class="r${i%3}"><td>${i+1}</td><td>${esc(e.acct)}</td><td>${esc(e.mno)}</td><td>${esc(e.rmk)}</td></tr>`).join("")+`</table>`
-    :`<div class="empty">No entries for ${dmy(dvDay())}.</div>`;
+  $("dvTable").innerHTML=!r.length?`<div class="empty">${dvP==="a"?"No entries yet.":"No entries for "+dmy(dvDay())+"."}</div>`
+    :dvP==="a"?dvGroups().map(g=>`<h3>${dmy(g.d)}</h3>`+dvTbl(g.rows)).join(""):dvTbl(r);
 }
 $("dvShare").onclick=async()=>{
-  const r=dvRows();if(!r.length){$("dvMsg").textContent="No entries for "+dmy(dvDay())+".";return}
+  const r=dvRows();if(!r.length){$("dvMsg").textContent=dvP==="a"?"No entries yet.":"No entries for "+dmy(dvDay())+".";return}
   try{
     const pdf=new jspdf.jsPDF({unit:"mm",format:"a4",orientation:"landscape"});
     pdf.setFont("helvetica","bold");pdf.setFontSize(26);pdf.text(pdfTxt(dvTitle()),12,20);
-    pdfTable(pdf,[["S.No",24],["Account Number",72],["Meter Number",60],["Remarks",117]],r.map((e,i)=>[i+1,e.acct||"",e.mno||"",e.rmk||""]),28,{fs:18,lw:0.7,shade:true,x:12,top:12,pad:9,px:3.5});
+    const cols=[["S.No",24],["Account Number",72],["Meter Number",60],["Remarks",117]],opt={fs:18,lw:0.7,shade:true,x:12,top:12,pad:9,px:3.5};
+    if(dvP!=="a")pdfTable(pdf,cols,r.map((e,i)=>[i+1,e.acct||"",e.mno||"",e.rmk||""]),28,opt);
+    else{let y=36;dvGroups().forEach(g=>{
+      if(y>165){pdf.addPage();y=16}
+      pdf.setFont("helvetica","bold");pdf.setFontSize(19);pdf.text(dmy(g.d),12,y);
+      y=pdfTable(pdf,cols,g.rows.map((e,i)=>[i+1,e.acct||"",e.mno||"",e.rmk||""]),y+3,opt)+12})}
     await sharePdf(pdf.output("blob"),pdfTxt(dvTitle())+".pdf");
   }catch(e){$("dvMsg").textContent=e&&e.name==="AbortError"?"":"Could not make the PDF."}
 };
